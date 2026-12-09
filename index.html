@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silicon Summit</title>
+<meta name="claude:search" content="An anime-style multiplayer global-affairs game for up to eight players, run on Texas Hold'em rules. Each player is a chibi delegate for a nation at a fictional 2030 summit over AI chip supply, seated in an illustrated night-time assembly hall under a glowing hologram globe; secret dossier cards are leverage, intelligence cards carry breaking news, manga-style crises change the rules and a shared stability gauge punishes escalation. Players join with a room code and the game ends with a class debrief.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an anime night scene — a grand summit hall where small, expressive delegates play for the world.
+   IDEA: the page is an illustrated stage: arched window, starry sky, hologram globe, flags, tiered hall.
+   PICTURE: the hall scene fills the chamber; chibi delegates sit on the arc, speech bubbles pop, cards land on a glowing floor.
+   COLOUR and TYPE: midnight indigo, hologram cyan, lantern amber, sakura pink accent, four sector colours; M PLUS Rounded for voice, Inter for numbers.
+   LAYOUT: top bar, scene + glass side column, dossier dock below; on a phone the delegates fold into a grid. */
+:root{color-scheme:dark;--bg:#0e1030;--bg2:#171a48;--ink:#f3f1ff;--mute:#a9aee0;--glass:rgba(255,255,255,.07);--gl2:rgba(255,255,255,.13);--cyan:#6ff0ff;--amber:#ffc66b;--pink:#ff8fc0;--red:#ff5d6c;
+  --s:#5b78ff;--h:#ff9d2e;--d:#2fcf8a;--c:#ff5d6c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#28246a 0,#141640 45%,#0a0b24 100%) fixed;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.rd{font-family:"M PLUS Rounded 1c",Inter,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+/* intelligence cards */
+.cd{--w:92px;position:relative;flex:none;width:var(--w);height:calc(var(--w)*1.36);border-radius:12px;background:linear-gradient(170deg,#ffffff,#eef0ff);color:#1c1f3c;border:2px solid #fff;box-shadow:0 0 0 2px var(--k),0 10px 22px rgba(4,6,30,.5),0 0 22px color-mix(in srgb,var(--k) 45%,transparent);display:flex;flex-direction:column;overflow:hidden;transition:opacity .3s,box-shadow .3s,filter .3s}
+.cd::before{content:"";height:7px;background:var(--k);flex:none}
+.cd .ct{display:flex;align-items:center;justify-content:space-between;padding:4px 7px 0}
+.cd .ct b{font:800 calc(var(--w)*.3)/1 "M PLUS Rounded 1c",sans-serif;color:var(--k)}
+.cd .ct svg{width:calc(var(--w)*.24);height:calc(var(--w)*.24);stroke:var(--k);fill:color-mix(in srgb,var(--k) 18%,transparent);stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.cd p{margin:4px 7px 0;font:600 calc(var(--w)*.112)/1.25 Inter,sans-serif;color:#2a2e52;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+.cd .cf{padding:0 7px 5px;font:800 calc(var(--w)*.09)/1 "M PLUS Rounded 1c",sans-serif;color:var(--k)}
+.cd.s-s{--k:var(--s)}.cd.s-h{--k:var(--h)}.cd.s-d{--k:var(--d)}.cd.s-c{--k:var(--c)}
+.cd.back{--k:#7d6bff;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.5) 0 1px,transparent 2px) 0 0/14px 14px,radial-gradient(circle at 70% 60%,rgba(111,240,255,.5) 0 1px,transparent 2px) 0 0/18px 18px,linear-gradient(160deg,#3b2f9a,#1b1852);align-items:center;justify-content:center;border-color:#cfc6ff}
+.cd.back::before{display:none}
+.cd.back span{font:800 calc(var(--w)*.11)/1 "M PLUS Rounded 1c",sans-serif;color:var(--cyan);border:1.5px solid var(--cyan);padding:3px 5px;border-radius:5px;transform:rotate(-12deg);text-shadow:0 0 8px var(--cyan)}
+.cd.slot{background:rgba(255,255,255,.04);border:2px dashed rgba(111,240,255,.35);box-shadow:none}.cd.slot::before{display:none}
+.cd.mini{--w:28px;border-radius:6px;border-width:1px;box-shadow:0 0 0 1px var(--k),0 3px 8px rgba(0,0,0,.4)}.cd.mini p,.cd.mini .cf{display:none}.cd.mini::before{height:3px}
+.cd.mini .ct{padding:2px 2px 0;flex-direction:column;gap:1px}.cd.mini .ct b{font-size:11px}.cd.mini .ct svg{width:10px;height:10px}
+.cd.mini.back span{font-size:0;border:0;width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);padding:0}
+.cd.new{animation:land .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes land{from{opacity:0;transform:translateY(-22px) scale(.85) rotate(-6deg)}}
+.cd.hi{box-shadow:0 0 0 3px var(--amber),0 0 30px var(--amber)}
+.cd.lo{opacity:.45}
+.cd.dead{filter:grayscale(1) brightness(.8);opacity:.6}
+.cd.dead::after{content:"EMBARGO";position:absolute;left:50%;top:52%;transform:translate(-50%,-50%) rotate(-18deg);font:800 calc(var(--w)*.12)/1 "M PLUS Rounded 1c",sans-serif;color:#fff;background:var(--red);padding:4px 6px;border-radius:5px;box-shadow:0 0 0 2px #fff}
+
+/* shared scene */
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.globe-spin{transform-origin:500px 150px;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* lobby */
+#lobby{position:relative;min-height:100vh;display:flex;flex-direction:column;overflow:hidden}
+#lobby>.scene{opacity:.9}
+@media (max-width:600px){#lobby>.scene{opacity:.35}}
+.nav{position:relative;z-index:2;display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;padding:12px clamp(14px,3vw,32px);background:rgba(10,11,36,.72);backdrop-filter:blur(10px);border-bottom:1px solid var(--gl2)}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;font:800 17px/1 "M PLUS Rounded 1c",sans-serif}
+.logo svg{width:28px;height:28px}
+.lw{position:relative;z-index:1;width:min(1200px,100%);margin:0 auto;padding:clamp(24px,5vw,56px) clamp(16px,3vw,32px) 48px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:start}
+.tagl{display:inline-flex;gap:8px;align-items:center;padding:6px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--gl2);font:700 13px "M PLUS Rounded 1c",sans-serif;color:var(--cyan)}
+.lw h1{font:800 clamp(46px,6.4vw,80px)/1 "M PLUS Rounded 1c",sans-serif;margin:16px 0 14px;letter-spacing:-.01em;text-shadow:0 0 30px rgba(111,240,255,.35),0 4px 0 #2b2470}
+.lw h1 span{color:var(--amber)}
+.lead{font-size:17px;color:#dcdcf7;max-width:46ch;margin:0 0 24px}
+.form{display:grid;gap:10px;padding:20px;border-radius:20px;background:rgba(20,22,66,.78);backdrop-filter:blur(10px);border:1px solid var(--gl2);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.form label{font-size:13px;color:var(--mute)}
+.in{width:100%;height:50px;border-radius:14px;border:1.5px solid #3c3f86;background:#0f1136;color:var(--ink);font:16px Inter,sans-serif;padding:0 14px}
+.btn{height:50px;border-radius:14px;border:0;padding:0 18px;font:800 16px "M PLUS Rounded 1c",sans-serif;white-space:nowrap}
+.btn.pri{background:linear-gradient(180deg,#ffd48a,#ff9f45);color:#3a1d00;box-shadow:0 5px 0 #b8611c,0 12px 24px rgba(255,159,69,.35)}
+.btn.pri:active{transform:translateY(3px);box-shadow:0 2px 0 #b8611c}
+.btn.sec{background:#2a2d78;color:#fff;box-shadow:0 4px 0 #17195a}
+.jr{display:flex;gap:8px}.jr .in{text-transform:uppercase;letter-spacing:.3em;text-align:center}
+.or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:13px;margin:4px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--gl2)}
+.links{display:flex;gap:20px;flex-wrap:wrap;margin-top:14px}
+.lk{background:none;border:0;padding:0;min-height:44px;color:var(--cyan);font:700 15px "M PLUS Rounded 1c",sans-serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+#lmsg{min-height:22px;font-size:13.5px;color:#ffb3bb;margin-top:6px}
+.dels h2{font:800 22px/1.2 "M PLUS Rounded 1c",sans-serif;margin:0 0 14px}
+.dg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dc{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px 10px 8px;border-radius:18px;background:rgba(20,22,66,.78);backdrop-filter:blur(8px);border:1px solid var(--gl2);border-left:4px solid var(--dc)}
+.dc svg{width:62px;height:70px}
+.dc b{display:block;font:800 15px "M PLUS Rounded 1c",sans-serif}
+.dc div span{display:block;font-size:12.5px;line-height:1.4;color:var(--mute);margin-top:2px}
+.fine{font-size:12.5px;color:var(--mute);margin-top:12px}
+@media (max-width:880px){.lw{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.dg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="lobby">
+  <svg class="scene" id="lscene" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <nav class="nav"><span class="logo" data-logo></span><span style="color:var(--mute);font-size:13px">Global Affairs Lab · Final simulation</span></nav>
+  <div class="lw">
+    <div>
+      <span class="tagl">✦ 2030 · Up to 8 players · Texas Hold'em rules</span>
+      <h1>Silicon <span>Summit</span></h1>
+      <p class="lead">AI chips are running out. Eight delegations meet under the hologram globe to decide who controls the supply chain. Play your secret dossier against the breaking news — and try not to break the world.</p>
+      <div class="form">
+        <label for="nm">Your name</label><input id="nm" class="in" maxlength="14" autocomplete="nickname" placeholder="e.g. Chelsea">
+        <button id="host" class="btn pri">Convene a summit</button>
+        <div class="or">or join with a code</div>
+        <div class="jr"><input id="cd" class="in" maxlength="5" placeholder="CODE" autocapitalize="characters" aria-label="Room code"><button id="join" class="btn sec">Join</button></div>
+      </div>
+      <div class="links"><button id="prac" class="lk">Rehearse with computer delegates</button><button class="lk" data-rules>How the summit works</button></div>
+      <div id="lmsg" role="status"></div>
+      <p class="fine">A fictional scenario for class play. Headlines, events and characters are invented; delegation profiles are simplified.</p>
+    </div>
+    <div class="dels">
+      <h2>Meet the delegations</h2>
+      <div class="dg" id="dg"></div>
+      <p class="fine">Seats are assigned at random when you join.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+#game{display:none;min-height:100vh;flex-direction:column}
+.nav .tb{height:36px;padding:0 14px;border-radius:12px;border:1px solid var(--gl2);background:var(--glass);font:700 13px "M PLUS Rounded 1c",sans-serif}
+.nav .tb:hover{background:var(--gl2)}
+.room{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 4px 0 12px;border-radius:12px;background:#1f2260;font-size:13px;color:var(--mute)}
+.room b{color:var(--amber);letter-spacing:.22em;font-size:15px}
+.room .tb{height:28px;border:0;background:#2d3180}
+.main{flex:1;width:min(1340px,100%);margin:0 auto;padding:16px clamp(10px,2.2vw,26px) 22px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:1020px){.main{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="game">
+  <nav class="nav" id="top"></nav>
+  <div class="main">
+
+<style>
+.ch{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--gl2);box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.04)}
+.chh{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;padding:14px 20px;background:linear-gradient(rgba(10,11,40,.85),rgba(10,11,40,.55));backdrop-filter:blur(6px)}
+.chh .lbl{font:700 12.5px "M PLUS Rounded 1c",sans-serif;color:var(--cyan)}
+.chh h2{font:800 clamp(19px,2.2vw,27px)/1.15 "M PLUS Rounded 1c",sans-serif;margin:3px 0 0;text-wrap:balance}
+.dealbox{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:16px;background:rgba(255,198,107,.12);border:1px solid rgba(255,198,107,.4)}
+.dealbox small{font:700 12px "M PLUS Rounded 1c",sans-serif;color:var(--amber)}
+.dealbox b{font:800 30px/1 "M PLUS Rounded 1c",sans-serif;color:var(--amber);font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(255,198,107,.5)}
+.coin{width:26px;height:26px}
+.stage{position:relative;aspect-ratio:16/9.6}
+.desk{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:clamp(132px,16.5%,168px);display:grid;grid-template-columns:52px minmax(0,1fr);gap:2px 6px;align-items:end;padding:6px 8px 8px 4px;border-radius:18px;background:rgba(16,18,58,.88);backdrop-filter:blur(6px);border:2px solid color-mix(in srgb,var(--dc) 60%,#ffffff22);box-shadow:0 10px 24px rgba(0,0,0,.45);z-index:2;transition:border-color .3s,box-shadow .3s,opacity .3s}
+.ava{grid-row:1/3;width:52px;height:60px;margin-top:-22px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.ava svg{width:100%;height:100%;overflow:visible}
+.dk-t{min-width:0}
+.dk-h{display:flex;align-items:center;gap:5px}
+.code{display:grid;place-items:center;min-width:26px;height:18px;padding:0 5px;border-radius:6px;background:var(--dc);color:#fff;font:800 10px/1 "M PLUS Rounded 1c",sans-serif}
+.dn{flex:1;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chair{flex:none;font:800 9.5px/1 "M PLUS Rounded 1c",sans-serif;color:#3a1d00;background:var(--amber);padding:3px 5px;border-radius:6px}
+.dk-p{font:800 13.5px/1.25 "M PLUS Rounded 1c",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.dk-p small{color:var(--cyan);font-size:10.5px}
+.dk-i{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}.dk-i b{color:var(--amber);font-weight:700}
+.dk-r{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;padding-left:4px}
+.dk-c{display:flex;gap:3px}
+.dk-b{font-size:11.5px;color:var(--mute);white-space:nowrap}.dk-b b{color:var(--amber)}
+.bub{position:absolute;left:58%;bottom:calc(100% + 6px);transform:translateX(-50%);max-width:150px;padding:5px 11px;border-radius:14px;background:#fff;color:#1c1f3c;font:800 12px/1.2 "M PLUS Rounded 1c",sans-serif;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.35);z-index:4;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+.bub::after{content:"";position:absolute;left:30%;top:100%;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
+.bub.r{background:var(--amber)}.bub.r::after{border-top-color:var(--amber)}
+.bub.ai{background:var(--red);color:#fff}.bub.ai::after{border-top-color:var(--red)}
+.bub.f{background:#c9cbe6;color:#3a3d63}.bub.f::after{border-top-color:#c9cbe6}
+.bub.w{background:linear-gradient(90deg,#ffe08a,#ffb36b);font-size:12.5px}.bub.w::after{border-top-color:#ffd07c}
+@keyframes pop{from{transform:translateX(-50%) scale(.5);opacity:0}}
+.tm{position:absolute;left:12px;right:12px;bottom:3px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+.tm i{display:block;height:100%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);transition:width .25s linear}.tm.low i{background:var(--red)}
+.desk.turn{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(111,240,255,.25),0 0 34px rgba(111,240,255,.45)}
+.desk.won{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,198,107,.35),0 0 40px rgba(255,198,107,.55)}
+.desk.rage{box-shadow:0 0 0 2px var(--red),0 0 30px rgba(255,93,108,.55)}
+.desk.me{background:rgba(36,30,96,.92)}
+.desk.out{opacity:.55}
+.desk.empty{display:grid;place-items:center;grid-template-columns:1fr;background:rgba(255,255,255,.04);border:2px dashed rgba(255,255,255,.18);box-shadow:none;color:var(--mute);font:700 12px "M PLUS Rounded 1c",sans-serif;height:70px}
+.floor{position:absolute;left:50%;top:65%;transform:translate(-50%,-50%);width:56%;display:flex;flex-direction:column;align-items:center;gap:10px;z-index:1}
+.board{display:flex;gap:clamp(5px,.8vw,10px)}
+.board .cd{--w:clamp(56px,7.4vw,94px)}
+.crisis{position:relative;display:flex;align-items:center;gap:10px;padding:8px 18px 8px 12px;background:linear-gradient(90deg,#ff3d5a,#ff8a3d);color:#fff;font:700 13.5px/1.3 "M PLUS Rounded 1c",sans-serif;clip-path:polygon(2% 0,100% 6%,97% 100%,0 92%);box-shadow:0 0 30px rgba(255,61,90,.5);animation:burst .5s cubic-bezier(.2,1.6,.4,1)}
+.crisis .bang{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;background:#fff;color:#ff3d5a;font:800 20px/1 "M PLUS Rounded 1c",sans-serif}
+@keyframes burst{from{transform:scale(.4) rotate(-6deg);opacity:0}}
+.msg{min-height:22px;text-align:center;font:800 clamp(15px,1.7vw,20px)/1.3 "M PLUS Rounded 1c",sans-serif;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6);text-wrap:balance}
+.msg small{display:block;font:600 12.5px Inter;color:var(--mute);margin-top:3px}
+.msg .big{display:inline-block;font:800 clamp(30px,4vw,46px)/1.1 "M PLUS Rounded 1c",sans-serif;letter-spacing:.24em;color:var(--amber);margin-top:6px;padding:4px 10px 4px 18px;border-radius:14px;background:rgba(0,0,0,.35);text-shadow:0 0 18px rgba(255,198,107,.6)}
+.msg .bad{color:#ffb3bb}
+.msg .win{color:var(--amber)}
+@media (max-width:760px){
+  .stage{aspect-ratio:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 8px;padding:26px 10px 12px}
+  .desk{position:relative;left:auto;top:auto;transform:none;width:auto}
+  .floor{position:relative;left:auto;top:auto;transform:none;width:auto;grid-column:1/-1;order:-1;padding:6px 0 8px}
+  .board .cd{--w:clamp(50px,16vw,72px)}.board .cd p{-webkit-line-clamp:3}
+  .chh h2{font-size:19px}.dealbox b{font-size:24px}
+  .bub{left:50%}
+}
+</style>
+    <section class="ch" aria-label="Summit hall">
+      <svg class="scene" id="gscene" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <header class="chh"><div><div class="lbl" id="motionl">Motion before the floor</div><h2 id="agenda">Waiting for delegations</h2></div><div class="dealbox"><svg class="coin" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="#ffc66b" stroke="#fff3d1" stroke-width="2"/><circle cx="13" cy="13" r="6.5" fill="none" stroke="#b8611c" stroke-width="1.6"/></svg><div><small>The deal</small><br><b id="deal">—</b></div></div></header>
+      <div class="stage" id="stage">
+        <div class="floor"><div class="board" id="board"></div><div id="crisis"></div><div class="msg" id="msg"></div></div>
+        <div id="desks" style="display:contents"></div>
+      </div>
+    </section>
+
+<style>
+.side{display:grid;gap:14px}
+.box{padding:16px 18px;border-radius:20px;background:rgba(22,24,70,.82);backdrop-filter:blur(8px);border:1px solid var(--gl2)}
+.box>.hd{font:800 14px "M PLUS Rounded 1c",sans-serif;color:var(--cyan)}
+.gauge{display:flex;align-items:baseline;gap:8px;margin:4px 0 8px}
+.gauge b{font:800 44px/1 "M PLUS Rounded 1c",sans-serif;font-variant-numeric:tabular-nums}
+.gauge span{color:var(--mute);font-size:13px}
+.meter{height:14px;border-radius:99px;background:#0d0f33;overflow:hidden;box-shadow:inset 0 0 0 1px var(--gl2)}
+.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#33e0b0,var(--cyan));box-shadow:0 0 12px var(--cyan);transition:width .6s}
+.box.warn .meter i{background:linear-gradient(90deg,#ff3d5a,#ff8a3d);box-shadow:0 0 12px var(--red)}.box.warn .gauge b{color:var(--red)}
+.box p.s{margin:8px 0 0;font-size:13px;color:var(--mute);line-height:1.45}
+.disp{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:9px}
+.disp li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;line-height:1.35}
+.disp .ic{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:color-mix(in srgb,var(--k) 22%,transparent)}
+.disp svg{width:18px;height:18px;fill:none;stroke:var(--k);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.disp li small{display:block;font:700 11px "M PLUS Rounded 1c",sans-serif;color:var(--k)}
+.disp li.cr{display:block;padding:8px 10px;border-radius:12px;background:rgba(255,61,90,.18);border:1px solid rgba(255,93,108,.5)}
+.disp li.cr b{color:#ffb3bb}
+.disp li.x{opacity:.45;text-decoration:line-through}
+.disp .none{color:var(--mute);font-size:13.5px}
+.rec{margin:8px 0 0;max-height:220px;overflow:auto;font-size:12.5px;line-height:1.5;color:#cfd1f2}
+.rec p{margin:0 0 3px}.rec p.h{font-weight:700;color:var(--amber);margin-top:8px}.rec p.c{color:#ffb3bb}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin-top:10px;font-size:13px}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend svg{width:18px;height:18px;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+</style>
+    <aside class="side">
+      <div class="box" id="stab"></div>
+      <div class="box"><div class="hd">Breaking news</div><ul class="disp" id="disp"></ul></div>
+      <div class="box"><div class="hd">Sectors</div><div class="legend" id="legend"></div></div>
+      <div class="box"><div class="hd">Summit record</div><div class="rec" id="rec"></div></div>
+    </aside>
+  </div>
+
+<style>
+.dock{position:sticky;bottom:0;z-index:6;background:rgba(12,13,42,.9);backdrop-filter:blur(12px);border-top:1px solid var(--gl2);box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+.dki{width:min(1340px,100%);margin:0 auto;padding:12px clamp(10px,2.2vw,26px) calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 22px;align-items:center}
+.dos{display:flex;align-items:center;gap:10px}
+.dos .cd{--w:clamp(64px,6.8vw,82px)}
+.dos .mya{width:62px;height:70px;flex:none}
+.dos .who{font-size:13px;color:var(--mute);max-width:140px;line-height:1.35}
+.dos .who b{display:block;font:800 17px/1.15 "M PLUS Rounded 1c",sans-serif;color:var(--ink)}
+.dos .who i{font-style:normal;color:var(--cyan);font:700 12px "M PLUS Rounded 1c",sans-serif}
+#bar{display:grid;gap:8px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.a{height:52px;flex:1 1 140px;border-radius:16px;border:0;font:800 16px "M PLUS Rounded 1c",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums;padding:0 14px;transition:transform .1s}
+.a:active{transform:translateY(3px)}
+.a.fold{background:#3a3d6b;color:#dfe0ff;box-shadow:0 4px 0 #24264a}
+.a.call{background:linear-gradient(180deg,#7ff6ff,#2fc8e0);color:#05303a;box-shadow:0 4px 0 #168aa0}
+.a.raise{background:linear-gradient(180deg,#ffd48a,#ff9f45);color:#3a1d00;box-shadow:0 4px 0 #b8611c}
+.a.plain{background:#2a2d78;color:#fff;box-shadow:0 4px 0 #17195a}
+.a:disabled{opacity:.45;cursor:default}
+.rz{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.q{height:36px;padding:0 13px;border-radius:12px;border:1px solid var(--gl2);background:var(--glass);font:700 13px "M PLUS Rounded 1c",sans-serif}
+.q.rl{color:#ffb3bb;border-color:rgba(255,93,108,.5)}
+.rz input{flex:1 1 160px;accent-color:var(--amber);height:36px}
+.st{color:var(--mute);font-size:14.5px;padding:12px 0}
+.st b{color:var(--ink)}
+@media (max-width:760px){.dki{grid-template-columns:minmax(0,1fr)}.dos .who{max-width:none}}
+#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-90px);padding:10px 16px;border-radius:14px;background:#2a2d78;color:#fff;font:700 14px "M PLUS Rounded 1c",sans-serif;z-index:40;transition:transform .3s}
+#toast.on{transform:translate(-50%,0)}
+</style>
+  <div class="dock"><div class="dki"><div class="dos" id="dos"></div><div id="bar"></div></div></div>
+</section>
+<div id="toast" role="status"></div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:30;background:rgba(6,7,26,.7);backdrop-filter:blur(6px);display:none;overflow:auto;padding:clamp(14px,4vw,48px) 14px}
+.ov.on{display:block}
+.sheet{width:min(780px,100%);margin:0 auto;padding:clamp(20px,4vw,44px);border-radius:24px;background:linear-gradient(170deg,#1c1f5c,#12143e);border:1px solid var(--gl2);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.sheet .k{font:700 13px "M PLUS Rounded 1c",sans-serif;color:var(--cyan)}
+.sheet h2{font:800 clamp(32px,5vw,46px)/1.05 "M PLUS Rounded 1c",sans-serif;margin:6px 0 10px}
+.sheet h3{font:800 20px/1.2 "M PLUS Rounded 1c",sans-serif;margin:26px 0 8px;color:var(--amber)}
+.sheet p,.sheet li{font-size:15px;line-height:1.6;color:#dcdcf7}
+.sheet table{width:100%;border-collapse:collapse;font-size:14px}
+.sheet td,.sheet th{padding:8px;border-bottom:1px solid var(--gl2);text-align:left;vertical-align:top;color:#dcdcf7}
+.sheet th{font-weight:700;color:#fff;width:34%}
+.sheet thead th{font:700 12px "M PLUS Rounded 1c",sans-serif;color:var(--mute);width:auto}
+.sheet td.n,.sheet th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sheet .x{float:right;height:42px;padding:0 16px;border-radius:14px;border:0;background:#2a2d78;color:#fff;font:800 14px "M PLUS Rounded 1c",sans-serif;box-shadow:0 4px 0 #17195a}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.facts div{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--gl2);color:var(--mute);font-size:13px}
+.facts b{display:block;font:800 30px/1.1 "M PLUS Rounded 1c",sans-serif;color:var(--amber);font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.sheet ol{padding-left:20px}.sheet ol li{margin-bottom:8px}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:10px 0 4px}
+.podium div{text-align:center;font:800 13px "M PLUS Rounded 1c",sans-serif}
+.podium svg{width:70px;height:80px;display:block;margin:0 auto}
+.podium i{display:block;font-style:normal;border-radius:12px 12px 0 0;margin-top:4px;padding:6px 10px;background:rgba(255,198,107,.2);color:var(--amber)}
+</style>
+<div class="ov" id="rules" role="dialog" aria-label="How the summit works"><div class="sheet">
+  <button class="x" data-close>Close</button>
+  <div class="k">Field guide</div>
+  <h2>How the summit works</h2>
+  <p>Silicon Summit runs on the rules of no-limit Texas Hold'em. If you know poker, you already know how to play; only the meaning of each piece changes.</p>
+  <h3>The setting</h3>
+  <p>2030. Demand for AI chips has outrun supply. The United States, China, the European Union, Japan, South Korea, Taiwan, India and the Gulf States send delegates to a closed-door summit. Each round puts one motion on the floor — say, who gets the next batch of 2nm capacity. The delegation that wins the round takes the deal.</p>
+  <h3>The pieces</h3>
+  <table><tbody>
+    <tr><th>Influence</th><td>Your chips. Every delegation starts with 1,000.</td></tr>
+    <tr><th>The deal</th><td>The pot: everything committed this round.</td></tr>
+    <tr><th>Your dossier</th><td>Your two private cards — secret leverage only you can see.</td></tr>
+    <tr><th>Intelligence cards</th><td>The five shared cards, revealed in three waves (3, then 1, then 1). Each carries a headline.</td></tr>
+    <tr><th>Sectors</th><td>The four suits: Technology, Energy, Capital and Security.</td></tr>
+    <tr><th>The chair</th><td>The dealer button. It rotates each round.</td></tr>
+  </tbody></table>
+  <h3>Your moves</h3>
+  <table><tbody>
+    <tr><th>Hold position</th><td>Check: stay in without committing more.</td></tr>
+    <tr><th>Match</th><td>Call: commit what others have committed.</td></tr>
+    <tr><th>Commit / Escalate</th><td>Bet or raise. Each escalation costs the world 1 stability.</td></tr>
+    <tr><th>Red line</th><td>All-in. Costs the world 6 stability.</td></tr>
+    <tr><th>Walk away</th><td>Fold. You lose what you already committed.</td></tr>
+  </tbody></table>
+  <h3>Winning positions, strongest first</h3>
+  <table><thead><tr><th>Position</th><th>In poker</th></tr></thead><tbody id="ranks"></tbody></table>
+  <h3>Crises</h3>
+  <p>About half the rounds, a crisis breaks as the news comes in:</p>
+  <table><tbody>
+    <tr><th>Embargo</th><td>One sector is cut off — export controls on Technology, an oil embargo on Energy, sanctions on Capital or an arms embargo on Security. Those cards are dead this round, in every dossier and on the floor.</td></tr>
+    <tr><th>Intelligence leak</th><td>One delegation's secret card is shown to the room.</td></tr>
+    <tr><th>Emergency levy</th><td>Every delegation still in pays 20 into the deal.</td></tr>
+    <tr><th>Global fund</th><td>100 extra influence is added to the deal.</td></tr>
+  </tbody></table>
+  <h3>Global stability</h3>
+  <p>The gauge starts at 100. Escalations, red lines and crises wear it down; every finished round lets it recover a little, calm rounds more. At zero the world order collapses: <b>every delegation loses a fifth of its influence</b>, and the gauge resets to 60.</p>
+  <h3>Ending</h3>
+  <p>When time is up, the host ends the summit. Everyone sees the final standings, what happened, and questions for the class debrief.</p>
+</div></div>
+<div class="ov" id="deb" role="dialog" aria-label="Summit debrief"><div class="sheet" id="debs"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const RK='23456789TJQKA',SUIT={s:'Technology',h:'Energy',d:'Capital',c:'Security'};
+const ICON={s:'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>',
+ h:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+ d:'<svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5M5 11v7M9.7 11v7M14.3 11v7M19 11v7M3 21h18"/></svg>',
+ c:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>'};
+const R=c=>RK.indexOf(c[0])+2, rl=c=>c[0]==='T'?'10':c[0];
+const SB=10,BB=20,START=1000,TURN=30000,MAX=8,PFX='siliconsummit-v2-';
+const HN=['Lone leverage','Bilateral pact','Two pacts','Trilateral bloc','Supply chain','Sector dominance','Alliance and bloc','Monopoly','Vertical integration'];
+const PK=['high card','pair','two pair','three of a kind','straight','flush','full house','four of a kind','straight flush'];
+const DEL=[['United States','US','#3f5fbf','Leads chip design and AI, and writes the toughest export rules.'],['China','CN','#c23b32','The largest chip buyer, dominant in rare earths and older chips.'],['European Union','EU','#2d84b8','Home of the lithography-machine makers; sets tech regulation.'],['Japan','JP','#b8486a','Supplies the chemicals, materials and tools fabs depend on.'],['South Korea','KR','#7258c2','Dominant in memory chips, including memory for AI.'],['Taiwan','TW','#2b8f6e','Makes most of the world\'s most advanced chips.'],['India','IN','#cf7a26','Deep design talent, new fabs and a vast market.'],['Gulf States','GCC','#9c7c3c','Energy wealth and sovereign funds buying into AI.']];
+const BOTS=['Ada','Bram','Cyra','Dmitri','Esme','Farid','Greta','Hiro','Ines','Jun'];
+const AGENDA=['Who gets the next batch of 2nm fab capacity','Rules for AI chip exports to third countries','Where the next mega-fab is built','Quotas on rare-earth exports','Access to EUV lithography servicing','Supply of memory for AI data centres','Gallium and germanium supply','Limits on chip-factory subsidies','Security of undersea data cables','Power for AI data centres','Visas for chip engineers','A shared standard for chip traceability'];
+const NEWS={
+ s:['Startup unveils open RISC-V chip','Chip smuggling ring busted','Glut of older chips crashes prices','Packaging bottleneck eases','New AI model needs ten times the compute','Fab yield breakthrough announced','AI memory shortage deepens','Quantum chip milestone claimed','2nm mass production begins','Chip design software licences revoked','Lithography export rules tightened','Mega-fab breaks ground','Next-generation EUV machine unveiled'],
+ h:['Solar glut cuts power prices','Grid failure halts a fab','Cap on data-centre power proposed','Long-term LNG deal signed','Heatwave strains power grids','Small nuclear reactors approved','Pipeline sabotage suspected','Neon gas supply disrupted','Fusion pilot plant comes online','Oil output cut announced','Water shortage threatens fabs','Key shipping strait closed','Global energy pact signed'],
+ d:['Chip stocks dip on earnings','Currency swings rattle suppliers','Sovereign fund buys a fab stake','Foreign investment screening tightened','Subsidy race escalates','Bond markets wobble','Top chipmaker misses forecasts','Cross-border chip merger blocked','AI bubble fears spread','Bank payment access cut off','Trillion-dollar AI fund launched','Dollar shock hits markets','Global chip investment bank founded'],
+ c:['Cyberattack hits a supplier','Spy case at a chip plant','Naval drills near shipping lanes','Undersea cable cut','Drone strike on a refinery','Coast guard standoff','Missile test over open sea','Military AI treaty talks stall','Blockade rehearsal reported','Major arms sale approved','Emergency alliance summit called','Large-scale military exercises','Ceasefire brokered']};
+const LEV={
+ s:['Open-source chip designs','A smuggling network','Stockpile of older chips','Advanced packaging lines','A frontier AI lab','Fab yield know-how','A memory-chip plant','Quantum research','Lead in 2nm production','Chip design software','Lithography patents','A mega-fab','Control of EUV machines'],
+ h:['Solar surplus','A backup grid','Spare data-centre power','An LNG terminal','Grid reserves','Nuclear reactors','Control of a pipeline','Neon gas supply','Fusion research','Oil reserves','Water rights','A shipping chokepoint','An energy alliance'],
+ d:['Retail investors','Currency reserves','A sovereign wealth fund','Investment screening powers','A subsidy budget','Bond-market access','Chipmaker shares','Merger veto power','AI venture capital','A payment network','An AI mega-fund','The reserve currency','A development bank'],
+ c:['A cyber unit','An intelligence service','Naval patrols','A cable-repair fleet','A drone programme','A coast guard','A missile programme','A seat at AI arms talks','Blockade capability','Arms exports','An alliance network','A carrier group','Standing as peace broker']};
+const EMB={s:'Chip export controls',h:'Oil and gas embargo',d:'Financial sanctions',c:'Arms embargo'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+const okCard=c=>typeof c==='string'&&/^[2-9TJQKA][shdc]$/.test(c);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let mode=null,peer=null,hostConn=null,conns=new Map(),myId=null,V=null,G=null,practice=false,joinTimer=null,botN=0;
+
+/* ---------- hand evaluation (embargoed cards are removed first) ---------- */
+function rankN(cs){
+  if(!cs.length)return[-1];
+  const r=cs.map(R).sort((a,b)=>b-a),five=cs.length===5,fl=five&&cs.every(c=>c[1]===cs[0][1]);
+  let st=0;if(five&&new Set(r).size===5){if(r[0]-r[4]===4)st=r[0];else if(r[0]===14&&r[1]===5)st=5;}
+  const cnt={};r.forEach(x=>cnt[x]=(cnt[x]||0)+1);
+  const g=Object.entries(cnt).map(([k,v])=>[v,+k]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]),k=g.map(x=>x[1]);
+  if(st&&fl)return[8,st];
+  if(g[0][0]===4)return[7,...k];
+  if(g[0][0]===3&&g[1]&&g[1][0]===2)return[6,...k];
+  if(fl)return[5,...r];
+  if(st)return[4,st];
+  if(g[0][0]===3)return[3,...k];
+  if(g[0][0]===2&&g[1]&&g[1][0]===2)return[2,...k];
+  if(g[0][0]===2)return[1,...k];
+  return[0,...r];
+}
+const cmp=(a,b)=>{for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]??0)-(b[i]??0);if(d)return d;}return 0;};
+function combos(a,k){const o=[];const go=(i,c)=>{if(c.length===k){o.push(c.slice());return}for(let j=i;j<a.length;j++){c.push(a[j]);go(j+1,c);c.pop();}};go(0,[]);return o;}
+function best(all,dead){const cs=all.filter(c=>c[1]!==dead);if(cs.length<=5)return{s:rankN(cs),c:cs};
+  let b=null,bc=null;for(const c of combos(cs,5)){const s=rankN(c);if(!b||cmp(s,b)>0){b=s;bc=c;}}return{s:b,c:bc};}
+const handName=s=>s[0]<0?'Nothing left':s[0]===8&&s[1]===14?'Hegemony':HN[s[0]];
+const pokerName=s=>s[0]<0?'':s[0]===8&&s[1]===14?'royal flush':PK[s[0]];
+
+/* ---------- host engine: the host's browser deals and referees ---------- */
+function newDeck(){const d=[];for(const s of 'shdc')for(const r of RK)d.push(r+s);const a=new Uint32Array(52);crypto.getRandomValues(a);for(let i=51;i>0;i--){const j=a[i]%(i+1);[d[i],d[j]]=[d[j],d[i]];}return d;}
+const live=p=>p.inHand&&!p.folded, canAct=p=>live(p)&&!p.allIn, P=id=>G.players.find(p=>p.id===id);
+const potOf=()=>G.players.reduce((s,p)=>s+p.contrib,0)+G.bonus;
+function nextFrom(seat,pred){for(let k=1;k<=MAX;k++){const p=G.players.find(x=>x.seat===(seat+k)%MAX);if(p&&pred(p))return p;}return null;}
+function newGame(code){G={code,players:[],stage:'waiting',board:[],deck:[],dealer:-1,toAct:null,bet:0,minR:BB,hand:0,win:null,log:[],dl:0,nextAt:0,paused:false,rev:false,t:null,nt:null,
+  agenda:'',crisis:null,cStreet:null,dead:null,leak:null,bonus:0,stab:100,collapse:false,ended:false,hot:false,
+  stats:{crises:[],esc:0,red:0,walk:0,collapses:0,minStab:100,hands:0}};}
+function note(t){G.log.push(t);if(G.log.length>120)G.log.shift();}
+function addPlayer(id,name,bot){
+  if(G.players.length>=MAX)return null;
+  let n=String(name||'').trim().slice(0,14)||'Player';const base=n;let i=2;
+  while(G.players.some(p=>p.name===n))n=base+' '+(i++);
+  let seat=0;while(G.players.some(p=>p.seat===seat))seat++;
+  const free=DEL.map((_,i)=>i).filter(i=>!G.players.some(p=>p.del===i));
+  const p={id,name:n,seat,del:pick(free),chips:START,hole:[],bet:0,contrib:0,folded:false,allIn:false,inHand:false,acted:false,bot,on:true,last:''};
+  G.players.push(p);note(`${n} took the seat for ${DEL[p.del][0]}`);return p;
+}
+function addBot(){const n=BOTS.find(b=>!G.players.some(p=>p.name===b))||'Bot';addPlayer('bot'+(++botN),n,true);push();}
+const stab=d=>{G.stab=Math.max(0,Math.min(100,G.stab+d));G.stats.minStab=Math.min(G.stats.minStab,G.stab);};
+function startHand(){
+  clearTimeout(G.t);clearTimeout(G.nt);
+  G.players=G.players.filter(p=>p.on||p.bot);
+  G.players.forEach(p=>{if(p.bot&&!p.chips){p.chips=START;note(`${p.name} (${DEL[p.del][1]}) was bailed out`);}
+    Object.assign(p,{hole:[],bet:0,contrib:0,folded:false,allIn:false,inHand:p.chips>0,acted:false,last:''});});
+  Object.assign(G,{board:[],win:null,rev:false,toAct:null,nextAt:0,crisis:null,dead:null,leak:null,bonus:0,collapse:false,hot:false});
+  const el=G.players.filter(p=>p.inHand);
+  if(el.length<2){G.stage='waiting';G.players.forEach(p=>p.inHand=false);push();return;}
+  G.hand++;G.stats.hands++;G.deck=newDeck();G.agenda=pick(AGENDA);
+  G.cStreet=Math.random()<.5?pick(['flop','turn','river']):null;
+  const d=nextFrom(G.dealer<0?MAX-1:G.dealer,p=>p.inHand);G.dealer=d.seat;
+  const sb=el.length===2?d:nextFrom(d.seat,p=>p.inHand),bb=nextFrom(sb.seat,p=>p.inHand);
+  post(sb,SB,'Opening stake');post(bb,BB,'Opening stake');
+  G.bet=BB;G.minR=BB;G.stage='preflop';
+  for(let r=0;r<2;r++){let p=sb;do{p.hole.push(G.deck.pop());p=nextFrom(p.seat,x=>x.inHand);}while(p!==sb);}
+  note(`Round ${G.hand} · ${G.agenda}`);
+  advance(bb.seat);
+}
+function put(p,x){p.chips-=x;p.bet+=x;p.contrib+=x;if(p.chips===0)p.allIn=true;}
+function post(p,a,l){put(p,Math.min(a,p.chips));p.last=l;}
+function advance(from){
+  const lv=G.players.filter(live);
+  if(lv.length===1)return uncontested(lv[0]);
+  const ca=G.players.filter(canAct),pend=ca.filter(p=>!p.acted||p.bet<G.bet);
+  if(!pend.length||(ca.length===1&&ca[0].bet>=G.bet))return endStreet();
+  turn(nextFrom(from,p=>pend.includes(p)));
+}
+function turn(p){
+  G.toAct=p.id;G.dl=Date.now()+TURN;clearTimeout(G.t);
+  if(p.bot)G.t=setTimeout(()=>bot(p),800+Math.random()*1200);
+  else G.t=setTimeout(()=>{if(G.toAct===p.id)act(p.id,G.bet>p.bet?'fold':'check');},p.on?TURN:400);
+  push();
+}
+function act(id,a,amt){
+  const p=P(id);if(!p||G.toAct!==id||!canAct(p))return;
+  clearTimeout(G.t);
+  const call=G.bet-p.bet,doCall=()=>{put(p,Math.min(call,p.chips));p.last=p.allIn?'Red line':'Match';if(p.allIn){stab(-6);G.stats.red++;G.hot=true;}};
+  if(a==='check'&&call>0)a='call';
+  if(a==='fold'){p.folded=true;p.last='Walked away';G.stats.walk++;}
+  else if(a==='check')p.last='Holds position';
+  else if(a==='call')doCall();
+  else if(a==='raise'||a==='allin'){
+    const max=p.bet+p.chips;let T=a==='allin'?max:Math.floor(+amt||0);
+    T=Math.min(T,max);if(T<G.bet+G.minR)T=Math.min(G.bet+G.minR,max);
+    if(T<=G.bet)doCall();
+    else{const inc=T-G.bet,first=G.bet===0;put(p,T-p.bet);
+      if(inc>=G.minR){G.minR=inc;G.players.forEach(o=>{if(o!==p)o.acted=false;});}
+      G.bet=T;G.hot=true;
+      if(p.allIn){p.last='Red line '+fmt(T);stab(-6);G.stats.red++;}
+      else{p.last=(first?'Commits ':'Escalates to ')+fmt(T);stab(-1);G.stats.esc++;}}
+  }else return turn(p);
+  p.acted=true;note(`${p.name} (${DEL[p.del][1]}): ${p.last}`);advance(p.seat);
+}
+function crisis(){
+  const lv=G.players.filter(live),r=Math.random();let c;
+  if(r<.4){const s=pick('shdc'.split(''));G.dead=s;c={kind:'emb',name:EMB[s],text:`${SUIT[s]} cards are dead this round`};stab(-8);}
+  else if(r<.6&&lv.length){const p=pick(lv);G.leak=p.id;c={kind:'leak',name:'Intelligence leak',text:`${DEL[p.del][0]}'s secret card is exposed`};stab(-4);}
+  else if(r<.8){lv.forEach(p=>{if(!p.allIn){const x=Math.min(20,p.chips);p.chips-=x;p.contrib+=x;if(!p.chips)p.allIn=true;}});c={kind:'levy',name:'Emergency levy',text:'Every delegation still in pays 20 into the deal'};stab(-5);}
+  else{G.bonus+=100;c={kind:'fund',name:'Global fund steps in',text:'100 extra influence added to the deal'};stab(6);}
+  G.crisis=c;G.stats.crises.push({hand:G.hand,name:c.name});note(`CRISIS · ${c.name}: ${c.text}`);
+}
+function endStreet(){
+  clearTimeout(G.t);
+  G.players.forEach(p=>{p.bet=0;p.acted=false;if(live(p)&&!p.allIn)p.last='';});
+  G.bet=0;G.minR=BB;G.toAct=null;
+  const nx={preflop:'flop',flop:'turn',turn:'river',river:'showdown'}[G.stage];
+  if(nx==='showdown')return showdown();
+  G.stage=nx;G.deck.pop();
+  for(let i=0;i<(nx==='flop'?3:1);i++)G.board.push(G.deck.pop());
+  note(`News: ${G.board.slice(nx==='flop'?0:-1).map(c=>NEWS[c[1]][R(c)-2]).join(' · ')}`);
+  if(G.cStreet===nx)crisis();
+  if(G.players.filter(live).length<2)return advance(G.dealer);
+  if(G.players.filter(canAct).length<2){G.rev=true;push();G.t=setTimeout(endStreet,1700);return;}
+  turn(nextFrom(G.dealer,canAct));
+}
+function uncontested(w){
+  const pot=potOf();w.chips+=pot;G.players.forEach(p=>p.bet=0);
+  G.win=[{ids:[w.id],amt:pot,hand:'',pk:'',cards:[]}];note(`${w.name} (${DEL[w.del][1]}) takes the deal: ${fmt(pot)}`);finish();
+}
+function showdown(){
+  G.rev=true;const cont=G.players.filter(live);
+  cont.forEach(p=>{const b=best([...p.hole,...G.board],G.dead);p.bs=b.s;p.bc=b.c;p.hn=handName(b.s);p.pk=pokerName(b.s);});
+  const lv=[...new Set(G.players.filter(p=>p.contrib>0).map(p=>p.contrib))].sort((a,b)=>a-b),pots=[];let prev=0;
+  for(const L of lv){let amt=0;G.players.forEach(p=>amt+=Math.min(p.contrib,L)-Math.min(p.contrib,prev));prev=L;
+    let el=cont.filter(p=>p.contrib>=L);const last=pots[pots.length-1];
+    if(!el.length){if(last){last.amt+=amt;continue;}el=cont;}
+    if(last&&last.el.length===el.length&&el.every(x=>last.el.includes(x)))last.amt+=amt;else pots.push({amt,el});}
+  if(G.bonus){if(pots.length)pots[0].amt+=G.bonus;else pots.push({amt:G.bonus,el:cont});}
+  G.win=pots.map((pt,i)=>{let bs=null,ws=[];
+    pt.el.forEach(p=>{const c=bs?cmp(p.bs,bs):1;if(c>0){bs=p.bs;ws=[p];}else if(c===0)ws.push(p);});
+    const sh=Math.floor(pt.amt/ws.length),rem=pt.amt-sh*ws.length;
+    ws.sort((a,b)=>(a.seat-G.dealer+MAX-1)%MAX-(b.seat-G.dealer+MAX-1)%MAX).forEach((p,j)=>p.chips+=sh+(j?0:rem));
+    note(`${ws.map(p=>p.name).join(' & ')} ${ws.length>1?'split':'take'} ${fmt(pt.amt)} with ${ws[0].hn.toLowerCase()}`);
+    return{ids:ws.map(p=>p.id),amt:pt.amt,hand:ws[0].hn,pk:ws[0].pk,cards:ws[0].bc,side:i>0};});
+  finish();
+}
+function finish(){
+  G.stage='showdown';G.toAct=null;clearTimeout(G.t);clearTimeout(G.nt);
+  if(G.stab<=0){G.collapse=true;G.stats.collapses++;
+    G.players.forEach(p=>{p.chips-=Math.floor(p.chips*.2/10)*10;});G.stab=60;G.hot=true;note('COLLAPSE · The global order breaks down: every delegation loses a fifth of its influence');}
+  else stab(G.hot?1:5);
+  if(!G.paused&&!G.ended){G.nextAt=Date.now()+9000;G.nt=setTimeout(startHand,9000);}else G.nextAt=0;
+  push();
+}
+function rebuy(id){const p=P(id);if(p&&p.chips===0&&(G.stage==='showdown'||G.stage==='waiting'||!p.inHand)){p.chips=START;note(`${p.name} (${DEL[p.del][1]}) took a bailout`);push();}}
+function setPause(v){G.paused=v;if(G.stage==='showdown'){clearTimeout(G.nt);if(!v&&!G.ended){G.nextAt=Date.now()+3000;G.nt=setTimeout(startHand,3000);}else G.nextAt=0;}push();}
+function endSummit(v){G.ended=v;if(v){clearTimeout(G.nt);G.nextAt=0;G.paused=true;}push();}
+function bot(p){
+  if(G.toAct!==p.id)return;
+  const call=G.bet-p.bet,pot=potOf(),r=Math.random();let s;
+  if(!G.board.length){const[a,b]=p.hole.map(R),hi=Math.max(a,b),lo=Math.min(a,b);
+    s=a===b?.5+hi/30:(hi+lo)/28*.55+(p.hole[0][1]===p.hole[1][1]?.06:0)+(hi-lo===1?.04:0);}
+  else{const h=best([...p.hole,...G.board],G.dead).s;s=h[0]<0?.05:[.14,.42,.62,.72,.8,.85,.92,.97,1][h[0]];
+    const bc={};G.board.filter(c=>c[1]!==G.dead).forEach(c=>bc[c[0]]=(bc[c[0]]||0)+1);const bp=Object.values(bc).filter(v=>v>=2).length;
+    if(h[0]===1&&bp)s=.2;if(h[0]===2&&bp>=2)s=.26;}
+  const calm=G.stab<30?.5:1;
+  const T=G.bet+Math.max(G.minR,Math.round(pot*(.45+r*.45)/10)*10);
+  if(call===0)return act(p.id,(s>.66&&r<.7*calm)||r<.06*calm?'raise':'check',T);
+  if(s>.86&&r<.45*calm)return act(p.id,'raise',T);
+  if(s>call/(pot+call)+.12||(call<=BB&&s>.28)||r<.05)return act(p.id,'call');
+  act(p.id,'fold');
+}
+function viewFor(id){
+  const sd=G.stage==='showdown';
+  const st=G.players.slice().sort((a,b)=>b.chips-a.chips).map(p=>({name:p.name,del:p.del,chips:p.chips}));
+  return{me:id,host:id===myId,practice,code:G.code,stage:G.stage,board:G.board,dealer:G.dealer,toAct:G.toAct,
+    left:G.toAct?Math.max(0,G.dl-Date.now()):0,next:sd&&G.nextAt?Math.max(0,G.nextAt-Date.now()):0,paused:G.paused,
+    bet:G.bet,minR:G.minR,hand:G.hand,pot:potOf(),win:G.win,log:G.log.slice(-60),
+    agenda:G.agenda,crisis:G.crisis,dead:G.dead,stabv:G.stab,collapse:G.collapse,ended:G.ended,
+    debrief:G.ended?{standings:st,stats:G.stats}:null,
+    players:G.players.map(p=>{const show=p.id===id||(G.rev&&live(p));
+      return{id:p.id,name:p.name,seat:p.seat,del:p.del,chips:p.chips,bet:p.bet,folded:p.folded,allIn:p.allIn,inHand:p.inHand,on:p.on,last:p.last,
+        hn:sd&&G.rev&&live(p)?p.hn:'',cards:p.inHand?p.hole.map((c,j)=>show||(G.leak===p.id&&j===0)?c:null):[]};})};
+}
+function push(){
+  if(mode!=='host')return;
+  for(const[id,c]of conns){try{if(c.open)c.send({t:'state',s:viewFor(id)});}catch(e){}}
+  V=viewFor(myId);V._at=Date.now();render();
+}
+
+/* ---------- networking (PeerJS: the host's browser is the referee) ---------- */
+function code5(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ',a=new Uint32Array(5);crypto.getRandomValues(a);return[...a].map(x=>A[x%A.length]).join('');}
+function lmsg(t){$('#lmsg').textContent=t;}
+function cleanup(){try{peer&&peer.destroy();}catch(e){}peer=null;hostConn=null;conns=new Map();clearTimeout(joinTimer);if(G){clearTimeout(G.t);clearTimeout(G.nt);}}
+function offline(){cleanup();mode=null;lmsg("Couldn't reach the room server from here. Previews inside apps block it — open the game in Chrome or from its GitHub Pages link. Rehearsal works anywhere.");}
+function fail(t){cleanup();mode=null;V=null;lmsg(t);}
+function openRoom(name,tries){
+  lmsg('Convening the summit…');const c=code5();
+  if(typeof Peer!=='function')return offline();
+  try{peer=new Peer(PFX+c);}catch(e){return offline();}
+  joinTimer=setTimeout(()=>{if(mode!=='host')offline();},10000);
+  peer.on('open',()=>{clearTimeout(joinTimer);mode='host';practice=false;myId='host';newGame(c);addPlayer('host',name,false);showGame();push();});
+  peer.on('error',e=>{if(e.type==='unavailable-id'&&tries<3){cleanup();openRoom(name,tries+1);}else if(mode==='host')toast('Connection trouble: '+e.type);else offline();});
+  peer.on('connection',conn=>{conn.on('data',d=>hostData(conn,d));conn.on('close',()=>gone(conn.peer));});
+  peer.on('disconnected',()=>{try{peer.reconnect();}catch(e){}});
+}
+function hostData(conn,d){
+  if(!d||typeof d!=='object'||!G)return;
+  if(d.t==='join'){
+    if(P(conn.peer))return;
+    if(G.players.length>=MAX){conn.send({t:'full'});return;}
+    conns.set(conn.peer,conn);addPlayer(conn.peer,d.name,false);conn.send({t:'welcome',id:conn.peer});push();
+  }else if(d.t==='act')act(conn.peer,String(d.a),d.amt);
+  else if(d.t==='rebuy')rebuy(conn.peer);
+}
+function gone(id){
+  conns.delete(id);const p=G&&P(id);if(!p)return;p.on=false;note(`${p.name} left the summit`);
+  if(G.stage==='waiting'||!p.inHand)G.players=G.players.filter(x=>x!==p);
+  if(G.toAct===id)act(id,'fold');else push();
+}
+function join(name,code){
+  if(typeof Peer!=='function')return offline();
+  lmsg('Finding the summit…');
+  try{peer=new Peer();}catch(e){return offline();}
+  joinTimer=setTimeout(()=>{if(!V)offline();},12000);
+  peer.on('open',()=>{clearTimeout(joinTimer);
+    hostConn=peer.connect(PFX+code,{reliable:true});
+    hostConn.on('open',()=>{mode='client';hostConn.send({t:'join',name});});
+    hostConn.on('data',d=>{
+      if(!d||typeof d!=='object')return;
+      if(d.t==='welcome'){myId=d.id;clearTimeout(joinTimer);}
+      else if(d.t==='state'&&d.s){V=d.s;V._at=Date.now();showGame();render();}
+      else if(d.t==='full')fail('That summit is full — all eight seats are taken.');
+    });
+    hostConn.on('close',()=>{if(mode==='client')toast('The host closed the summit.');});
+    joinTimer=setTimeout(()=>{if(!V)fail('No answer from that room. Check the code with the host.');},10000);
+  });
+  peer.on('error',e=>{if(e.type==='peer-unavailable')fail('No open summit with that code.');else if(!V)offline();else toast('Connection trouble');});
+}
+function startPractice(name){
+  cleanup();mode='host';practice=true;myId='host';newGame('');addPlayer('host',name,false);
+  for(let i=0;i<5;i++)addPlayer('bot'+(++botN),BOTS[i],true);
+  showGame();startHand();
+}
+function send(m){if(mode==='host'){if(m.t==='act')act(myId,m.a,m.amt);else if(m.t==='rebuy')rebuy(myId);}else if(hostConn&&hostConn.open)hostConn.send(m);}
+
+/* ---------- art: chibi delegates and the summit hall ---------- */
+const CH=[['#f3d2b4','#d9b15e',0,'#3a5bd0'],['#f1d0b0','#1d1d26',1,'#4a3226'],['#f6dcc6','#7a4a2a',3,'#2f7a6a'],['#f7dcc8','#2b2440',2,'#6a3aa8'],
+  ['#f5d8c2','#3e2d66',1,'#7a4ac8'],['#efcfae','#1f1a18',0,'#2d7a5a'],['#c98f66','#1b1414',3,'#3a2414'],['#d9a77e','#2a1d16',2,'#5a3a20']];
+const HAIR=[
+  ['','M18 36 Q17 13 40 12 Q63 13 62 36 Q57 23 45 21 Q37 28 21 29Z'],
+  ['M16 40 Q14 11 40 11 Q66 11 64 40 L64 57 Q58 53 58 45 L22 45 Q22 53 16 57Z','M18 34 Q19 14 40 13 Q61 14 62 34 Q52 25 40 26 Q28 25 18 34Z'],
+  ['','M18 34 L15 19 L24 23 L25 8 L33 17 L40 4 L47 17 L55 8 L56 23 L65 19 L62 34 Q52 24 40 26 Q28 24 18 34Z'],
+  ['M15 40 Q13 11 40 10 Q67 11 65 40 L67 80 Q58 75 58 60 L22 60 Q22 75 13 80Z','M18 35 Q21 13 42 13 Q61 15 62 32 Q50 21 36 27 Q27 30 18 35Z']];
+function avatar(di,mood){
+  const [sk,hc,st,ec]=CH[di]||CH[0],tie=(DEL[di]||DEL[0])[2],[back,front]=HAIR[st];
+  const eye=(x,dx=0,dy=0)=>`<ellipse cx="${x}" cy="42" rx="4.8" ry="5.8" fill="#fff"/><ellipse cx="${x+dx}" cy="${42.5+dy}" rx="3.7" ry="4.7" fill="${ec}"/><ellipse cx="${x+dx}" cy="${43+dy}" rx="1.8" ry="2.5" fill="#15121f"/><circle cx="${x+dx-1.3}" cy="${40.6+dy}" r="1.5" fill="#fff"/>`;
+  let e,b='',m,x='';
+  switch(mood){
+    case'happy':e=`<path d="M26 44 Q31 37 36 44M44 44 Q49 37 54 44" stroke="#15121f" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;m=`<path d="M34 49 Q40 58 46 49Z" fill="#c4405a"/>`;
+      x=`<path d="M66 18 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#ffd66b"/><path d="M12 26 l1.4 3.4 3.4 1.4 -3.4 1.4 -1.4 3.4 -1.4 -3.4 -3.4 -1.4 3.4 -1.4z" fill="#ffd66b"/>`;break;
+    case'sad':e=`<path d="M26 43 Q31 47 36 43M44 43 Q49 47 54 43" stroke="#15121f" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;b=`<path d="M26 34 L35 31M54 34 L45 31" stroke="${hc}" stroke-width="2" stroke-linecap="round"/>`;
+      m=`<path d="M36 53 Q40 49 44 53" stroke="#7a3040" stroke-width="2" fill="none" stroke-linecap="round"/>`;x=`<path d="M29 47 q-2 5 0 7 q2 -2 0 -7z" fill="#8fd8ff"/>`;break;
+    case'angry':e=eye(31,0,1)+eye(49,0,1);b=`<path d="M24 30 L36 35M56 30 L44 35" stroke="${hc}" stroke-width="3" stroke-linecap="round"/>`;
+      m=`<rect x="34" y="49" width="12" height="5" rx="1.5" fill="#fff" stroke="#7a3040" stroke-width="1.4"/><path d="M38 49v5M42 49v5" stroke="#7a3040" stroke-width="1"/>`;
+      x=`<path d="M61 16 q3 3 0 6M61 16 q-3 3 0 6M58 19 q3 -3 6 0M58 19 q3 3 6 0" stroke="#ff3d5a" stroke-width="2.2" fill="none"/>`;break;
+    case'bold':e=eye(31)+eye(49);b=`<path d="M25 31 L36 33.5M55 31 L44 33.5" stroke="${hc}" stroke-width="2.6" stroke-linecap="round"/>`;m=`<path d="M35 51 Q40 53 45 51" stroke="#7a3040" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+      x=`<path d="M66 22 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#6ff0ff"/>`;break;
+    case'think':e=eye(31,1.2,-1)+eye(49,1.2,-1);b=`<path d="M26 32 Q31 30 35 32M45 31 Q49 28 54 31" stroke="${hc}" stroke-width="2" fill="none" stroke-linecap="round"/>`;m=`<circle cx="41" cy="51.5" r="2" fill="#7a3040"/>`;
+      x=`<path d="M62 27 q-3 5 0 7 q3 -2 0 -7z" fill="#8fd8ff"/>`;break;
+    default:e=eye(31)+eye(49);b=`<path d="M26 32 Q31 30 35 32M45 32 Q49 30 54 32" stroke="${hc}" stroke-width="2" fill="none" stroke-linecap="round"/>`;m=`<path d="M36 50 Q40 53.5 44 50" stroke="#7a3040" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  }
+  return`<svg viewBox="0 0 80 90" aria-hidden="true">${back?`<path d="${back}" fill="${hc}"/>`:''}
+    <path d="M13 90 Q13 63 40 61 Q67 63 67 90Z" fill="#2b2e5c"/><path d="M31 63 L40 77 L49 63Z" fill="#fff"/><path d="M38 66 L42 66 L43.5 80 L40 85 L36.5 80Z" fill="${tie}"/>
+    <path d="M26 64 L31 63 L36 74Z M54 64 L49 63 L44 74Z" fill="#3a3e78"/>
+    <rect x="35" y="53" width="10" height="11" rx="4" fill="${sk}"/><ellipse cx="40" cy="38" rx="21.5" ry="21" fill="${sk}"/>
+    <path d="${front}" fill="${hc}"/><path d="M24 22 Q30 16 38 15" stroke="#fff" stroke-opacity=".35" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="26.5" cy="49" rx="4" ry="2.2" fill="#ff8fa8" opacity="${mood==='happy'?.75:.4}"/><ellipse cx="53.5" cy="49" rx="4" ry="2.2" fill="#ff8fa8" opacity="${mood==='happy'?.75:.4}"/>
+    ${b}${e}${m}${x}</svg>`;
+}
+function hall(){
+  let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  let stars='';for(let i=0;i<110;i++)stars+=`<circle cx="${(rnd()*1000).toFixed(1)}" cy="${(rnd()*330).toFixed(1)}" r="${(rnd()*1.4+.3).toFixed(2)}" opacity="${(.35+rnd()*.65).toFixed(2)}"/>`;
+  let bld='',lit='',x=150;while(x<850){const w=18+rnd()*36,h=30+rnd()*95;bld+=`<rect x="${x.toFixed(0)}" y="${(345-h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}"/>`;
+    for(let wy=345-h+7;wy<335;wy+=11)for(let wx=x+4;wx<x+w-5;wx+=8)if(rnd()<.32)lit+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="3.5" height="5"/>`;x+=w+3;}
+  const flags=DEL.map((d,i)=>{const L=i<4,fx=L?30+i*34:970-(i-4)*34-34,h=96+(i%2)*22;
+    return`<g><rect x="${fx}" y="0" width="28" height="${h}" fill="${d[2]}"/><path d="M${fx} ${h} L${fx+14} ${h+12} L${fx+28} ${h}Z" fill="${d[2]}"/><rect x="${fx}" y="0" width="28" height="${h}" fill="url(#fl)"/>
+      <text x="${fx+14}" y="${h-14}" text-anchor="middle" font-family="M PLUS Rounded 1c,Inter,sans-serif" font-weight="800" font-size="${d[1].length>2?10:12}" fill="#fff">${d[1]}</text><circle cx="${fx+14}" cy="20" r="6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/></g>`;}).join('');
+  const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const mer=[0,1,2].map(k=>`<ellipse cx="500" cy="150" rx="66" ry="66" fill="none" stroke="#6ff0ff" stroke-opacity=".75" stroke-width="1.4">${rm?'':`<animate attributeName="rx" values="66;0;66" dur="9s" begin="${-k*3}s" repeatCount="indefinite"/>`}</ellipse>`).join('');
+  return`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1240"/><stop offset=".55" stop-color="#2c2272"/><stop offset="1" stop-color="#5b2f7e"/></linearGradient>
+    <radialGradient id="gl" cx=".4" cy=".35"><stop offset="0" stop-color="#bff9ff" stop-opacity=".55"/><stop offset=".6" stop-color="#3fc8ff" stop-opacity=".2"/><stop offset="1" stop-color="#3fc8ff" stop-opacity=".05"/></radialGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1950"/><stop offset="1" stop-color="#121035"/></linearGradient>
+    <linearGradient id="tier" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2f86"/><stop offset="1" stop-color="#1a1546"/></linearGradient>
+    <linearGradient id="fl" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".4" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6ff0ff" stop-opacity=".28"/><stop offset="1" stop-color="#6ff0ff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="lamp"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1000" height="560" fill="url(#sky)"/><g fill="#fff">${stars}</g>
+  <circle cx="790" cy="92" r="30" fill="#fff4d6"/><circle cx="803" cy="84" r="27" fill="#2a2370" opacity=".55"/>
+  <g fill="#1c1a52">${bld}</g><g fill="#ffd98a" opacity=".85">${lit}</g>
+  <path fill-rule="evenodd" fill="url(#wall)" d="M0 0H1000V560H0Z M175 345 V170 A325 175 0 0 1 825 170 V345Z"/>
+  <path d="M175 345 V170 A325 175 0 0 1 825 170 V345" fill="none" stroke="#5a55c8" stroke-width="7"/>
+  <path d="M500 0 V345 M337 25 V345 M663 25 V345 M175 230 H825" stroke="#3b3796" stroke-width="5" fill="none"/>
+  <rect x="150" y="150" width="26" height="250" fill="#262366"/><rect x="824" y="150" width="26" height="250" fill="#262366"/>
+  <circle cx="163" cy="190" r="34" fill="url(#lamp)"/><circle cx="837" cy="190" r="34" fill="url(#lamp)"/><circle cx="163" cy="190" r="6" fill="#ffe2a0"/><circle cx="837" cy="190" r="6" fill="#ffe2a0"/>
+  ${flags}
+  <path d="M455 345 L420 205 H580 L545 345Z" fill="url(#beam)"/>
+  <circle cx="500" cy="150" r="66" fill="url(#gl)" stroke="#6ff0ff" stroke-width="2"/>
+  <ellipse cx="500" cy="150" rx="66" ry="22" fill="none" stroke="#6ff0ff" stroke-opacity=".5"/><ellipse cx="500" cy="128" rx="58" ry="16" fill="none" stroke="#6ff0ff" stroke-opacity=".35"/><ellipse cx="500" cy="172" rx="58" ry="16" fill="none" stroke="#6ff0ff" stroke-opacity=".35"/>
+  ${mer}
+  <path d="M462 120 Q500 70 548 132 M470 170 Q520 200 540 150" stroke="#ff8fc0" stroke-width="2.4" fill="none" stroke-dasharray="5 5"/>
+  <circle cx="462" cy="120" r="4" fill="#ffc66b"/><circle cx="548" cy="132" r="4" fill="#ffc66b"/><circle cx="470" cy="170" r="4" fill="#ff8fc0"/><circle cx="540" cy="150" r="4" fill="#ff8fc0"/>
+  <ellipse cx="500" cy="150" rx="105" ry="20" fill="none" stroke="#ffc66b" stroke-opacity=".7" stroke-width="1.6" transform="rotate(-14 500 150)"/>
+  <path d="M0 560 V395 Q500 290 1000 395 V560Z" fill="url(#tier)"/><path d="M0 395 Q500 290 1000 395" stroke="#6b5fd8" stroke-width="3" fill="none"/>
+  <path d="M0 470 Q500 360 1000 470" stroke="#4a3fb0" stroke-width="2" fill="none"/>
+  <ellipse cx="500" cy="420" rx="290" ry="78" fill="#191440" stroke="#6ff0ff" stroke-opacity=".55" stroke-width="2.5"/>
+  <ellipse cx="500" cy="420" rx="250" ry="62" fill="none" stroke="#6ff0ff" stroke-opacity=".2" stroke-width="1.5" stroke-dasharray="4 8"/>`;
+}
+const LOGO='<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="#1d2a6e" stroke="#6ff0ff" stroke-width="1.6"/><ellipse cx="14" cy="14" rx="5" ry="12" fill="none" stroke="#6ff0ff" stroke-width="1.2"/><path d="M2 14h24" stroke="#6ff0ff" stroke-width="1.2"/><circle cx="22" cy="6" r="3" fill="#ffc66b"/></svg>Silicon Summit';
+
+/* ---------- rendering ---------- */
+let seen=new Set(),lastHand=-1,barKey='',rv=0,hiSet=new Set(),deadS=null;
+function showGame(){$('#lobby').style.display='none';$('#game').style.display='flex';scrollTo(0,0);}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600);}
+function card(c,key,cls='',kind='news'){
+  const nw=key&&!seen.has(key);if(key)seen.add(key);
+  if(!okCard(c))return`<div class="cd back ${cls}${nw?' new':''}"><span>Classified</span></div>`;
+  const s=c[1],dd=deadS===s?' dead':'',h=dd?'':hiSet.size?(hiSet.has(c)?' hi':' lo'):'',txt=(kind==='lev'?LEV:NEWS)[s][R(c)-2];
+  return`<div class="cd s-${s} ${cls}${h}${dd}${nw?' new':''}" title="${SUIT[s]} · ${esc(txt)}"><div class="ct"><b>${rl(c)}</b>${ICON[s]}</div><p>${esc(txt)}</p><div class="cf">${SUIT[s]}</div></div>`;
+}
+const D=i=>DEL[i]||['Delegation','?','#556',''];
+const nameOf=id=>{const p=V.players.find(x=>x.id===id);return p?`${p.name} (${D(p.del)[1]})`:'?';};
+const lv=p=>p.inHand&&!p.folded;
+function moodOf(p,winIds){
+  if(winIds.has(p.id))return'happy';
+  if(p.folded)return'sad';
+  if(/^Red/.test(p.last))return'angry';
+  if(/^(Commit|Escalat)/.test(p.last))return'bold';
+  if(V.toAct===p.id)return'think';
+  return'idle';
+}
+function render(){
+  if(!V)return;
+  if(V.hand!==lastHand){seen=new Set();lastHand=V.hand;}
+  deadS=V.dead||null;
+  const me=V.players.find(p=>p.id===V.me),sd=V.stage==='showdown';
+  hiSet=new Set(sd&&V.win&&V.win[0]&&Array.isArray(V.win[0].cards)?V.win[0].cards:[]);
+  const winIds=new Set(sd&&V.win?V.win.flatMap(w=>w.ids):[]);
+  const wait=V.stage==='waiting',seats=wait?[...Array(MAX).keys()]:V.players.map(p=>p.seat).sort((a,b)=>a-b),n=seats.length;
+  let h='';
+  seats.forEach((s,i)=>{
+    const th=Math.PI-(n>1?i*Math.PI/(n-1):Math.PI/2),x=50+40*Math.cos(th),y=79-57*Math.sin(th);
+    const p=V.players.find(q=>q.seat===s);
+    if(!p){h+=`<div class="desk empty" style="--x:${x}%;--y:${y}%">Open seat</div>`;return;}
+    const isMe=p.id===V.me,turn=V.toAct===p.id,d=D(p.del),mood=moodOf(p,winIds);
+    const cls=['desk',turn&&'turn',isMe&&'me',(!p.inHand||p.folded)&&'out',winIds.has(p.id)&&'won',mood==='angry'&&'rage'].filter(Boolean).join(' ');
+    const mini=(p.cards||[]).map((c,j)=>card(c,`${V.hand}:${s}:${j}:${okCard(c)?c:'b'}`,'mini','lev')).join('');
+    const chips=p.chips===0&&lv(p)?'All in':p.chips===0?'Out':fmt(p.chips);
+    const st=p.hn?p.hn+'!':turn?'Thinking…':p.last,tc=p.hn?'w':/^Walk/.test(p.last)?'f':/^Red/.test(p.last)?'ai':/^(Commit|Escalat)/.test(p.last)?'r':'';
+    h+=`<div class="${cls}" style="--x:${x}%;--y:${y}%;--dc:${d[2]}">${st?`<div class="bub ${tc}">${esc(st)}</div>`:''}
+      <div class="ava">${avatar(p.del,mood)}</div>
+      <div class="dk-t"><div class="dk-h"><span class="code">${d[1]}</span><span class="dn">${esc(d[0])}</span>${V.hand&&V.dealer===s?'<span class="chair">Chair</span>':''}</div>
+      <div class="dk-p">${esc(p.name)}${isMe?' <small>you</small>':''}${p.on?'':' <small>away</small>'}</div><div class="dk-i"><b>${chips}</b> influence</div></div>
+      <div class="dk-r"><span class="dk-c">${mini}</span>${p.bet>0?`<span class="dk-b">Committed <b>${fmt(p.bet)}</b></span>`:''}</div>
+      ${turn?'<span class="tm"><i data-tm></i></span>':''}</div>`;
+  });
+  $('#desks').innerHTML=h;
+  $('#motionl').textContent=wait?(V.practice?'Rehearsal':'Summit room'):`Motion before the floor · Round ${V.hand}`;
+  $('#agenda').textContent=wait?'Waiting for delegations to take their seats':V.agenda;
+  $('#deal').textContent=V.pot>0?fmt(V.pot):'—';
+  let b='';for(let i=0;i<5;i++)b+=V.board[i]?card(V.board[i],`${V.hand}:b:${i}`):'<div class="cd slot"></div>';
+  $('#board').innerHTML=b;
+  $('#crisis').innerHTML=V.crisis?`<div class="crisis" data-k="${V.hand}"><span class="bang">!</span><span><b>${esc(V.crisis.name)}!</b> ${esc(V.crisis.text)}</span></div>`:'';
+  let m='';
+  if(wait)m=V.practice?'The delegates are seated.':`Share this code with your classmates<br><span class="big">${esc(V.code)}</span>`;
+  else if(sd&&V.win){m=V.win.map(w=>`<span class="win">${w.side?'Side deal · ':''}${w.ids.map(i=>esc(nameOf(i))).join(' & ')} ${w.ids.length>1?'split':'take'} the deal!</span> +${fmt(w.amt)}${w.hand?` · ${esc(w.hand)}`:''}${w.pk&&!w.side?`<small>(${esc(w.pk)})</small>`:''}`).join('<br>');
+    if(V.collapse)m+='<br><span class="bad">The world order collapses! Every delegation loses a fifth of its influence.</span>';}
+  else if(V.stage==='preflop')m='<small>Dossiers are dealt. The news breaks in three waves.</small>';
+  $('#msg').innerHTML=m;
+  side();top();dossier(me,winIds);bar(me);debrief();tick();
+}
+function side(){
+  const sv=V.stabv??100;
+  $('#stab').className='box'+(sv<30?' warn':'');
+  $('#stab').innerHTML=`<div class="hd">Global stability</div><div class="gauge"><b>${sv}</b><span>/ 100</span></div><div class="meter"><i style="width:${sv}%"></i></div><p class="s">${sv<30?'Danger! At zero, every delegation loses a fifth of its influence.':'Escalations and crises wear it down. At zero the world order collapses.'}</p>`;
+  const items=V.board.filter(okCard).map(c=>`<li class="${c[1]===deadS?'x':''}" style="--k:var(--${c[1]})"><span class="ic">${ICON[c[1]]}</span><span>${esc(NEWS[c[1]][R(c)-2])}<small>${SUIT[c[1]]}</small></span></li>`);
+  if(V.crisis)items.push(`<li class="cr"><b>Crisis · ${esc(V.crisis.name)}.</b> ${esc(V.crisis.text)}</li>`);
+  $('#disp').innerHTML=items.length?items.join(''):'<li style="display:block"><span class="none">No news yet this round. Headlines arrive with the intelligence cards.</span></li>';
+  $('#rec').innerHTML=V.log.slice(-40).reverse().map(t=>`<p class="${/^Round \d/.test(t)?'h':/^(CRISIS|COLLAPSE)/.test(t)?'c':''}">${esc(t)}</p>`).join('');
+}
+function top(){
+  const room=V.practice?'<span class="room">Rehearsal</span>':`<span class="room">Room <b>${esc(V.code)}</b><button class="tb" data-t="copy">Copy</button></span>`;
+  $('#top').innerHTML=`<span class="logo">${LOGO}</span>${room}
+    ${V.host&&V.players.length<MAX?'<button class="tb" data-t="bot">Add delegate</button>':''}
+    ${V.host&&V.hand?`<button class="tb" data-t="pause">${V.paused?'Resume':'Pause after round'}</button><button class="tb" data-t="end">End summit</button>`:''}
+    <button class="tb" data-rules>Field guide</button><button class="tb" data-t="leave">Leave</button>`;
+}
+function dossier(me,winIds){
+  if(!me){$('#dos').innerHTML='<div class="who"><b>Observer</b>No seat</div>';return;}
+  const d=D(me.del),cs=me.cards&&me.cards.length?me.cards.map((c,j)=>card(c,`${V.hand}:me:${j}`,'','lev')).join(''):'';
+  $('#dos').innerHTML=`<div class="mya">${avatar(me.del,moodOf(me,winIds))}</div>${cs}<div class="who"><i>Your dossier</i><b>${esc(d[0])}</b>${fmt(me.chips)} influence</div>`;
+}
+function bar(me){
+  const mine=me&&V.toAct===me.id,sd=V.stage==='showdown';
+  const key=JSON.stringify([V.stage,mine,V.toAct,me&&[me.chips,me.bet,me.inHand,me.folded],V.bet,V.minR,V.pot,V.players.length,V.paused,V.hand,V.host,V.ended]);
+  if(key===barKey)return;barKey=key;
+  let h='';const who=V.toAct?`<b>${esc(nameOf(V.toAct))}</b>`:'';
+  if(!me)h='<div class="st">Observing the summit.</div>';
+  else if(mine){
+    const call=V.bet-me.bet,max=me.bet+me.chips,minT=Math.min(V.bet+V.minR,max),canR=me.chips>call;
+    rv=Math.min(Math.max(rv||minT,minT),max);
+    if(canR)h+=`<div class="rz"><button class="q" data-q="min">Minimum</button><button class="q" data-q="half">Half the deal</button><button class="q" data-q="pot">The whole deal</button><button class="q rl" data-q="all">Red line!</button>
+      <input type="range" id="rg" min="${minT}" max="${max}" step="10" value="${rv}" aria-label="Escalation amount"></div>`;
+    h+=`<div class="acts">${call>0?'<button class="a fold" data-a="fold">Walk away</button>':''}
+      <button class="a call" data-a="${call>0?'call':'check'}">${call>0?(call>=me.chips?'Match · red line '+fmt(me.chips):'Match '+fmt(call)):'Hold position'}</button>
+      ${canR?`<button class="a raise" data-a="raise">${V.bet?'Escalate to':'Commit'} <span id="rvl">${fmt(rv)}</span></button>`:''}</div>`;
+  }else if(V.stage==='waiting'){
+    h=V.host?`<div class="acts"><button class="a plain" data-h="bot" ${V.players.length>=MAX?'disabled':''}>Add a computer delegate</button><button class="a raise" data-h="deal" ${V.players.length<2?'disabled':''}>Open the first round</button></div><div class="st" style="padding:2px 0">${V.players.length} of 8 delegations seated${V.practice?'':' · classmates join with the code in the hall'}</div>`
+      :'<div class="st">Your delegate is seated. Waiting for the host to open the first round.</div>';
+  }else{
+    if(me.chips===0&&(sd||!me.inHand))h+=`<div class="acts"><button class="a raise" data-a="rebuy">Take a bailout · ${fmt(START)}</button></div>`;
+    if(sd)h+=V.paused?(V.host?'<div class="acts"><button class="a raise" data-h="deal">Next motion</button></div>':'<div class="st">The host paused the summit.</div>'):'<div class="st">Next motion in <b id="nx">9</b>s</div>';
+    else if(!me.inHand)h+=`<div class="st">You join from the next motion. ${who?'Waiting for '+who+'…':''}</div>`;
+    else h+=`<div class="st">${me.folded?'You walked away from this deal. ':''}${who?'Waiting for '+who+'…':''}</div>`;
+  }
+  $('#bar').innerHTML=h;
+}
+function debrief(){
+  const o=$('#deb');if(!V.ended||!V.debrief){o.classList.remove('on');return;}
+  const{standings:s,stats:t}=V.debrief;const cc={};t.crises.forEach(c=>cc[c.name]=(cc[c.name]||0)+1);
+  const pod=[s[1],s[0],s[2]].map((p,i)=>p?`<div>${avatar(p.del,'happy')}${esc(p.name)}<i style="height:${[34,54,22][i]}px">${['2nd','1st','3rd'][i]}</i></div>`:'').join('');
+  $('#debs').innerHTML=`${V.host?'<button class="x" data-t="resume">Back to the hall</button>':''}<div class="k">Summit closed · ${t.hands} ${t.hands===1?'motion':'motions'} negotiated</div><h2>Summit debrief</h2>
+   <div class="podium">${pod}</div>
+   <h3>Final standings</h3><table><thead><tr><th>#</th><th>Delegation</th><th>Led by</th><th class="n">Influence</th></tr></thead><tbody>${s.map((p,i)=>`<tr><td>${i+1}</td><td><span class="dot" style="background:${D(p.del)[2]}"></span>${esc(D(p.del)[0])}</td><td>${esc(p.name)}</td><td class="n">${fmt(p.chips)}</td></tr>`).join('')}</tbody></table>
+   <h3>What happened</h3><div class="facts"><div><b>${t.esc}</b>escalations</div><div><b>${t.red}</b>red lines</div><div><b>${t.walk}</b>walk-aways</div><div><b>${t.crises.length}</b>crises</div><div><b>${t.minStab}</b>lowest stability</div><div><b>${t.collapses}</b>collapses</div></div>
+   ${t.crises.length?`<h3>Crises that broke</h3><table><tbody>${Object.entries(cc).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v}×</td></tr>`).join('')}</tbody></table>`:''}
+   <h3>For discussion</h3><ol>
+    <li>When did escalating pay off, and when did it push the world toward collapse? Which real export-control fight does that remind you of?</li>
+    <li>Which crisis changed the room most, and which delegations were positioned to absorb it?</li>
+    <li>In the game, dominating one sector beats owning a whole supply chain. In the real chip industry, is controlling one layer worth more than controlling a chain?</li>
+    <li>An intelligence leak exposed a delegation's position. How does information asymmetry shape real negotiations over technology?</li>
+    <li>When stability collapsed, everyone paid — not only those who escalated. Who should bear the cost of a shared crisis?</li></ol>`;
+  o.classList.add('on');
+}
+function tick(){
+  if(!V)return;const el=Date.now()-V._at;
+  const t=document.querySelector('[data-tm]');
+  if(t){const left=Math.max(0,V.left-el);t.style.width=(left/TURN*100)+'%';t.parentNode.classList.toggle('low',left<8000);}
+  const nx=$('#nx');if(nx)nx.textContent=Math.max(0,Math.ceil((V.next-el)/1000));
+}
+setInterval(tick,250);
+
+/* ---------- static parts ---------- */
+{const sc=hall();$('#lscene').innerHTML=sc;$('#gscene').innerHTML=sc.replace(/id="(\w+)"/g,'id="g$1"').replace(/url\(#(\w+)\)/g,'url(#g$1)');}
+document.querySelectorAll('[data-logo]').forEach(e=>e.innerHTML=LOGO);
+$('#dg').innerHTML=DEL.map((d,i)=>`<div class="dc" style="--dc:${d[2]}">${avatar(i,'idle')}<div><b>${esc(d[0])}</b><span>${esc(d[3])}</span></div></div>`).join('');
+$('#legend').innerHTML='shdc'.split('').map(s=>`<span style="--k:var(--${s})"><span style="stroke:var(--${s})">${ICON[s]}</span>${SUIT[s]}</span>`).join('');
+$('#ranks').innerHTML=HN.map((n,i)=>[n,PK[i]]).concat([['Hegemony','royal flush']]).reverse().map(([n,p])=>`<tr><th>${n}</th><td>${p}</td></tr>`).join('');
+
+/* ---------- controls ---------- */
+const nm=$('#nm');try{nm.value=localStorage.getItem('ss-name')||'';}catch(e){}
+const nameVal=()=>{const v=nm.value.trim().slice(0,14);try{localStorage.setItem('ss-name',v);}catch(e){}return v;};
+$('#host').addEventListener('click',()=>{const n=nameVal();if(!n){lmsg('Add your name first.');nm.focus();return;}openRoom(n,0);});
+$('#join').addEventListener('click',()=>{const n=nameVal(),c=$('#cd').value.trim().toUpperCase();if(!n){lmsg('Add your name first.');nm.focus();return;}if(!/^[A-Z]{5}$/.test(c)){lmsg('Room codes are five letters.');return;}join(n,c);});
+$('#cd').addEventListener('keydown',e=>{if(e.key==='Enter')$('#join').click();});
+$('#prac').addEventListener('click',()=>startPractice(nameVal()||'You'));
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-rules],[data-close],[data-t="resume"]');if(!t)return;
+  if(t.hasAttribute('data-rules'))$('#rules').classList.add('on');
+  if(t.hasAttribute('data-close'))t.closest('.ov').classList.remove('on');
+  if(t.dataset.t==='resume'&&G)endSummit(false);
+});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#rules').classList.remove('on');});
+$('#bar').addEventListener('input',e=>{if(e.target.id==='rg'){rv=+e.target.value;const l=$('#rvl');if(l)l.textContent=fmt(rv);}});
+$('#bar').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t||!V)return;
+  const me=V.players.find(p=>p.id===V.me);
+  if(t.dataset.q&&me){const call=V.bet-me.bet,max=me.bet+me.chips,minT=Math.min(V.bet+V.minR,max),P2=V.pot+call;
+    const v={min:minT,half:V.bet+Math.round(P2/2/10)*10,pot:V.bet+P2,all:max}[t.dataset.q];
+    rv=Math.min(Math.max(v,minT),max);const r=$('#rg');if(r)r.value=rv;$('#rvl').textContent=fmt(rv);return;}
+  const a=t.dataset.a;
+  if(a==='rebuy')return send({t:'rebuy'});
+  if(a){barKey='';send({t:'act',a,amt:rv});rv=0;return;}
+  if(t.dataset.h==='bot')addBot();
+  if(t.dataset.h==='deal'){G.paused=false;startHand();}
+});
+$('#top').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const k=t.dataset.t;
+  if(k==='copy'){try{navigator.clipboard.writeText(V.code).then(()=>toast('Code copied'),()=>toast('Code: '+V.code));}catch(x){toast('Code: '+V.code);}}
+  if(k==='bot')addBot();
+  if(k==='pause')setPause(!G.paused);
+  if(k==='end')endSummit(true);
+  if(k==='leave'){cleanup();mode=null;V=null;G=null;barKey='';$('#deb').classList.remove('on');$('#game').style.display='none';$('#lobby').style.display='flex';lmsg('');}
+});
+addEventListener('resize',()=>{barKey='';render();});
+}
+</script>
+</body>
+</html>
