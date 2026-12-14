@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Silicon Summit</title>
-<meta name="claude:search" content="An anime-style multiplayer global-affairs game for up to eight players, run on Texas Hold'em rules. Each player is a chibi delegate for a nation at a fictional 2030 summit over AI chip supply, seated in an illustrated night-time assembly hall under a glowing hologram globe; secret dossier cards are leverage, intelligence cards carry breaking news, manga-style crises change the rules and a shared stability gauge punishes escalation. Players join with a room code and the game ends with a class debrief.">
+<meta name="claude:search" content="An anime-style multiplayer supply-chain game where every card is a node of the AI-chip supply chain from a sourcing region; a global-affairs game for up to eight players, run on Texas Hold'em rules. Each player is a chibi delegate for a nation at a fictional 2030 summit over AI chip supply, seated in an illustrated night-time assembly hall under a glowing hologram globe; secret dossier cards are leverage, intelligence cards carry breaking news, manga-style crises change the rules and a shared stability gauge punishes escalation. Players join with a room code and the game ends with a class debrief.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -48,6 +48,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 .cd.hi{box-shadow:0 0 0 3px var(--amber),0 0 30px var(--amber)}
 .cd.lo{opacity:.45}
 .cd.dead{filter:grayscale(1) brightness(.8);opacity:.6}
+.cd .rk{position:absolute;right:5px;bottom:4px;font:800 calc(var(--w)*.09)/1 "M PLUS Rounded 1c",sans-serif;font-style:normal;color:#fff;background:var(--red);border-radius:4px;padding:2px 4px}
+.cd.mini .rk{font-size:0;padding:0;width:7px;height:7px;border-radius:50%;right:2px;bottom:2px}
+.cd.dead.ban::after{content:"BANNED"}
 .cd.dead::after{content:"EMBARGO";position:absolute;left:50%;top:52%;transform:translate(-50%,-50%) rotate(-18deg);font:800 calc(var(--w)*.12)/1 "M PLUS Rounded 1c",sans-serif;color:#fff;background:var(--red);padding:4px 6px;border-radius:5px;box-shadow:0 0 0 2px #fff}
 
 /* shared scene */
@@ -97,7 +100,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
     <div>
       <span class="tagl">✦ 2030 · Up to 8 players · Texas Hold'em rules</span>
       <h1>Silicon <span>Summit</span></h1>
-      <p class="lead">AI chips are running out. Eight delegations meet under the hologram globe to decide who controls the supply chain. Play your secret dossier against the breaking news — and try not to break the world.</p>
+      <p class="lead">AI chips are running out. Eight delegations meet under the hologram globe to build the most resilient chip supply chain — from quartz mine to AI accelerator. Every card is a supply-chain node from a sourcing region. Chain them, source them ethically, survive the embargoes.</p>
       <div class="form">
         <label for="nm">Your name</label><input id="nm" class="in" maxlength="14" autocomplete="nickname" placeholder="e.g. Chelsea">
         <button id="host" class="btn pri">Convene a summit</button>
@@ -201,7 +204,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 <style>
 .side{display:grid;gap:14px}
 .box{padding:16px 18px;border-radius:20px;background:rgba(22,24,70,.82);backdrop-filter:blur(8px);border:1px solid var(--gl2)}
-.box>.hd{font:800 14px "M PLUS Rounded 1c",sans-serif;color:var(--cyan)}
+.box>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:28px}.box>summary::-webkit-details-marker{display:none}.box>summary::after{content:"▾";color:var(--mute);transition:transform .2s}.box:not([open])>summary::after{transform:rotate(-90deg)}
+details.box>summary.hd,.box>.hd{font:800 14px "M PLUS Rounded 1c",sans-serif;color:var(--cyan)}
 .gauge{display:flex;align-items:baseline;gap:8px;margin:4px 0 8px}
 .gauge b{font:800 44px/1 "M PLUS Rounded 1c",sans-serif;font-variant-numeric:tabular-nums}
 .gauge span{color:var(--mute);font-size:13px}
@@ -226,9 +230,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 </style>
     <aside class="side">
       <div class="box" id="stab"></div>
-      <div class="box"><div class="hd">Breaking news</div><ul class="disp" id="disp"></ul></div>
-      <div class="box"><div class="hd">Sectors</div><div class="legend" id="legend"></div></div>
-      <div class="box"><div class="hd">Summit record</div><div class="rec" id="rec"></div></div>
+      <details class="box" open><summary class="hd">Nodes on the table</summary><ul class="disp" id="disp"></ul></details>
+      <details class="box" open><summary class="hd">How to read a card</summary><div class="legend" id="legend"></div><p class="s" id="ladder"></p></details>
+      <details class="box" open><summary class="hd">Summit record</summary><div class="rec" id="rec"></div></details>
     </aside>
   </div>
 
@@ -299,9 +303,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
   <table><tbody>
     <tr><th>Influence</th><td>Your chips. Every delegation starts with 1,000.</td></tr>
     <tr><th>The deal</th><td>The pot: everything committed this round.</td></tr>
-    <tr><th>Your dossier</th><td>Your two private cards — secret leverage only you can see.</td></tr>
-    <tr><th>Intelligence cards</th><td>The five shared cards, revealed in three waves (3, then 1, then 1). Each carries a headline.</td></tr>
-    <tr><th>Sectors</th><td>The four suits: Technology, Energy, Capital and Security.</td></tr>
+    <tr><th>Your dossier</th><td>Your two private cards — the supply nodes your delegation controls.</td></tr>
+    <tr><th>Nodes on the table</th><td>The five shared cards, revealed in three waves (3, then 1, then 1). Anyone can build on them.</td></tr>
+    <tr><th>Rank = supply-chain stage</th><td>Thirteen stages from upstream to downstream: 2 quartz sand, 3 rare earths, 4 gallium &amp; germanium, 5 polysilicon, 6 silicon wafers, 7 neon &amp; specialty gases, 8 photoresist, 9 etch &amp; deposition tools, 10 EUV lithography, J chip design, Q foundry fabrication, K advanced packaging, A the AI accelerator chip. Consecutive ranks are consecutive stages.</td></tr>
+    <tr><th>Suit = sourcing region</th><td>Americas, China, Europe and East Asia.</td></tr>
+    <tr><th>⚑ Risk flag</th><td>Some upstream sources (ranks 2–6) carry forced-labor or conflict-mineral exposure. They play normally until a forced-labor import ban hits.</td></tr>
     <tr><th>The chair</th><td>The dealer button. It rotates each round.</td></tr>
   </tbody></table>
   <h3>Your moves</h3>
@@ -313,11 +319,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
     <tr><th>Walk away</th><td>Fold. You lose what you already committed.</td></tr>
   </tbody></table>
   <h3>Winning positions, strongest first</h3>
-  <table><thead><tr><th>Position</th><th>In poker</th></tr></thead><tbody id="ranks"></tbody></table>
+  <p>Every poker hand is a supply-chain strategy. A straight is five consecutive stages — an end-to-end chain. A flush is five nodes from one region — single-region sourcing, or friend-shoring. A pair is the same stage from two regions — dual sourcing. Four of a kind is one stage from every region — a chokepoint you control.</p>
+  <table><thead><tr><th>Supply-chain position</th><th>In poker</th></tr></thead><tbody id="ranks"></tbody></table>
   <h3>Crises</h3>
-  <p>About half the rounds, a crisis breaks as the news comes in:</p>
+  <p>About half the rounds, a crisis breaks as nodes hit the table:</p>
   <table><tbody>
-    <tr><th>Embargo</th><td>One sector is cut off — export controls on Technology, an oil embargo on Energy, sanctions on Capital or an arms embargo on Security. Those cards are dead this round, in every dossier and on the floor.</td></tr>
+    <tr><th>Regional embargo</th><td>One sourcing region is cut off — export controls, a critical-mineral export ban, a sanctions package or a strait blockade. Every card from that region is dead this round, in every dossier and on the table.</td></tr>
+    <tr><th>Forced-labor import ban</th><td>Modelled on laws like the US Uyghur Forced Labor Prevention Act: every ⚑ risk-flagged source is dead this round. Clean sourcing pays.</td></tr>
     <tr><th>Intelligence leak</th><td>One delegation's secret card is shown to the room.</td></tr>
     <tr><th>Emergency levy</th><td>Every delegation still in pays 20 into the deal.</td></tr>
     <tr><th>Global fund</th><td>100 extra influence is added to the deal.</td></tr>
@@ -333,29 +341,20 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 <script>
 {
 const $=s=>document.querySelector(s);
-const RK='23456789TJQKA',SUIT={s:'Technology',h:'Energy',d:'Capital',c:'Security'};
-const ICON={s:'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>',
- h:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
- d:'<svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5M5 11v7M9.7 11v7M14.3 11v7M19 11v7M3 21h18"/></svg>',
- c:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>'};
+const RK='23456789TJQKA',SUIT={s:'Americas',h:'China',d:'Europe',c:'East Asia'},RC={s:'AM',h:'CN',d:'EU',c:'EA'};
+const ICON=Object.fromEntries('shdc'.split('').map(k=>[k,`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/><text x="12" y="15.4" text-anchor="middle" style="font:800 9px Inter,sans-serif;fill:var(--k);stroke:none">${RC[k]}</text></svg>`]));
 const R=c=>RK.indexOf(c[0])+2, rl=c=>c[0]==='T'?'10':c[0];
 const SB=10,BB=20,START=1000,TURN=30000,MAX=8,PFX='siliconsummit-v2-';
-const HN=['Lone leverage','Bilateral pact','Two pacts','Trilateral bloc','Supply chain','Sector dominance','Alliance and bloc','Monopoly','Vertical integration'];
+const HN=['Fragmented supply','Dual sourcing','Two dual-sourced nodes','Triple sourcing','End-to-end chain','Single-region sourcing','Resilient network','Chokepoint control','Onshored full chain'];
 const PK=['high card','pair','two pair','three of a kind','straight','flush','full house','four of a kind','straight flush'];
 const DEL=[['United States','US','#3f5fbf','Leads chip design and AI, and writes the toughest export rules.'],['China','CN','#c23b32','The largest chip buyer, dominant in rare earths and older chips.'],['European Union','EU','#2d84b8','Home of the lithography-machine makers; sets tech regulation.'],['Japan','JP','#b8486a','Supplies the chemicals, materials and tools fabs depend on.'],['South Korea','KR','#7258c2','Dominant in memory chips, including memory for AI.'],['Taiwan','TW','#2b8f6e','Makes most of the world\'s most advanced chips.'],['India','IN','#cf7a26','Deep design talent, new fabs and a vast market.'],['Gulf States','GCC','#9c7c3c','Energy wealth and sovereign funds buying into AI.']];
 const BOTS=['Ada','Bram','Cyra','Dmitri','Esme','Farid','Greta','Hiro','Ines','Jun'];
 const AGENDA=['Who gets the next batch of 2nm fab capacity','Rules for AI chip exports to third countries','Where the next mega-fab is built','Quotas on rare-earth exports','Access to EUV lithography servicing','Supply of memory for AI data centres','Gallium and germanium supply','Limits on chip-factory subsidies','Security of undersea data cables','Power for AI data centres','Visas for chip engineers','A shared standard for chip traceability'];
-const NEWS={
- s:['Startup unveils open RISC-V chip','Chip smuggling ring busted','Glut of older chips crashes prices','Packaging bottleneck eases','New AI model needs ten times the compute','Fab yield breakthrough announced','AI memory shortage deepens','Quantum chip milestone claimed','2nm mass production begins','Chip design software licences revoked','Lithography export rules tightened','Mega-fab breaks ground','Next-generation EUV machine unveiled'],
- h:['Solar glut cuts power prices','Grid failure halts a fab','Cap on data-centre power proposed','Long-term LNG deal signed','Heatwave strains power grids','Small nuclear reactors approved','Pipeline sabotage suspected','Neon gas supply disrupted','Fusion pilot plant comes online','Oil output cut announced','Water shortage threatens fabs','Key shipping strait closed','Global energy pact signed'],
- d:['Chip stocks dip on earnings','Currency swings rattle suppliers','Sovereign fund buys a fab stake','Foreign investment screening tightened','Subsidy race escalates','Bond markets wobble','Top chipmaker misses forecasts','Cross-border chip merger blocked','AI bubble fears spread','Bank payment access cut off','Trillion-dollar AI fund launched','Dollar shock hits markets','Global chip investment bank founded'],
- c:['Cyberattack hits a supplier','Spy case at a chip plant','Naval drills near shipping lanes','Undersea cable cut','Drone strike on a refinery','Coast guard standoff','Missile test over open sea','Military AI treaty talks stall','Blockade rehearsal reported','Major arms sale approved','Emergency alliance summit called','Large-scale military exercises','Ceasefire brokered']};
-const LEV={
- s:['Open-source chip designs','A smuggling network','Stockpile of older chips','Advanced packaging lines','A frontier AI lab','Fab yield know-how','A memory-chip plant','Quantum research','Lead in 2nm production','Chip design software','Lithography patents','A mega-fab','Control of EUV machines'],
- h:['Solar surplus','A backup grid','Spare data-centre power','An LNG terminal','Grid reserves','Nuclear reactors','Control of a pipeline','Neon gas supply','Fusion research','Oil reserves','Water rights','A shipping chokepoint','An energy alliance'],
- d:['Retail investors','Currency reserves','A sovereign wealth fund','Investment screening powers','A subsidy budget','Bond-market access','Chipmaker shares','Merger veto power','AI venture capital','A payment network','An AI mega-fund','The reserve currency','A development bank'],
- c:['A cyber unit','An intelligence service','Naval patrols','A cable-repair fleet','A drone programme','A coast guard','A missile programme','A seat at AI arms talks','Blockade capability','Arms exports','An alliance network','A carrier group','Standing as peace broker']};
-const EMB={s:'Chip export controls',h:'Oil and gas embargo',d:'Financial sanctions',c:'Arms embargo'};
+const NODES=['Quartz sand','Rare earths','Gallium & germanium','Polysilicon','Silicon wafers','Neon & specialty gases','Photoresist chemicals','Etch & deposition tools','EUV lithography','Chip design (EDA)','Foundry fabrication','Advanced packaging (HBM)','AI accelerator chip'];
+const NEWS={s:NODES,h:NODES,d:NODES,c:NODES},LEV=NEWS;
+const RISK=c=>R(c)<=6&&(R(c)+'shdc'.indexOf(c[1]))%2===0;
+const isDead=(c,d)=>!!d&&(d==='risk'?RISK(c):c[1]===d);
+const EMB={s:'Americas export controls',h:'China restricts critical exports',d:'EU sanctions package',c:'East Asia strait blockade'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n||0).toLocaleString('en-US');
 const okCard=c=>typeof c==='string'&&/^[2-9TJQKA][shdc]$/.test(c);
@@ -381,9 +380,9 @@ function rankN(cs){
 }
 const cmp=(a,b)=>{for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]??0)-(b[i]??0);if(d)return d;}return 0;};
 function combos(a,k){const o=[];const go=(i,c)=>{if(c.length===k){o.push(c.slice());return}for(let j=i;j<a.length;j++){c.push(a[j]);go(j+1,c);c.pop();}};go(0,[]);return o;}
-function best(all,dead){const cs=all.filter(c=>c[1]!==dead);if(cs.length<=5)return{s:rankN(cs),c:cs};
+function best(all,dead){const cs=all.filter(c=>!isDead(c,dead));if(cs.length<=5)return{s:rankN(cs),c:cs};
   let b=null,bc=null;for(const c of combos(cs,5)){const s=rankN(c);if(!b||cmp(s,b)>0){b=s;bc=c;}}return{s:b,c:bc};}
-const handName=s=>s[0]<0?'Nothing left':s[0]===8&&s[1]===14?'Hegemony':HN[s[0]];
+const handName=s=>s[0]<0?'Nothing left':s[0]===8&&s[1]===14?'Full-stack sovereignty':HN[s[0]];
 const pokerName=s=>s[0]<0?'':s[0]===8&&s[1]===14?'royal flush':PK[s[0]];
 
 /* ---------- host engine: the host's browser deals and referees ---------- */
@@ -461,9 +460,10 @@ function act(id,a,amt){
 }
 function crisis(){
   const lv=G.players.filter(live),r=Math.random();let c;
-  if(r<.4){const s=pick('shdc'.split(''));G.dead=s;c={kind:'emb',name:EMB[s],text:`${SUIT[s]} cards are dead this round`};stab(-8);}
-  else if(r<.6&&lv.length){const p=pick(lv);G.leak=p.id;c={kind:'leak',name:'Intelligence leak',text:`${DEL[p.del][0]}'s secret card is exposed`};stab(-4);}
-  else if(r<.8){lv.forEach(p=>{if(!p.allIn){const x=Math.min(20,p.chips);p.chips-=x;p.contrib+=x;if(!p.chips)p.allIn=true;}});c={kind:'levy',name:'Emergency levy',text:'Every delegation still in pays 20 into the deal'};stab(-5);}
+  if(r<.3){const s=pick('shdc'.split(''));G.dead=s;c={kind:'emb',name:EMB[s],text:`${SUIT[s]}-sourced cards are dead this round`};stab(-8);}
+  else if(r<.55){G.dead='risk';c={kind:'ban',name:'Forced-labor import ban',text:'Every ⚑ risk-flagged source is dead this round'};stab(-5);}
+  else if(r<.7&&lv.length){const p=pick(lv);G.leak=p.id;c={kind:'leak',name:'Intelligence leak',text:`${DEL[p.del][0]}'s secret card is exposed`};stab(-4);}
+  else if(r<.85){lv.forEach(p=>{if(!p.allIn){const x=Math.min(20,p.chips);p.chips-=x;p.contrib+=x;if(!p.chips)p.allIn=true;}});c={kind:'levy',name:'Emergency levy',text:'Every delegation still in pays 20 into the deal'};stab(-5);}
   else{G.bonus+=100;c={kind:'fund',name:'Global fund steps in',text:'100 extra influence added to the deal'};stab(6);}
   G.crisis=c;G.stats.crises.push({hand:G.hand,name:c.name});note(`CRISIS · ${c.name}: ${c.text}`);
 }
@@ -519,7 +519,7 @@ function bot(p){
   if(!G.board.length){const[a,b]=p.hole.map(R),hi=Math.max(a,b),lo=Math.min(a,b);
     s=a===b?.5+hi/30:(hi+lo)/28*.55+(p.hole[0][1]===p.hole[1][1]?.06:0)+(hi-lo===1?.04:0);}
   else{const h=best([...p.hole,...G.board],G.dead).s;s=h[0]<0?.05:[.14,.42,.62,.72,.8,.85,.92,.97,1][h[0]];
-    const bc={};G.board.filter(c=>c[1]!==G.dead).forEach(c=>bc[c[0]]=(bc[c[0]]||0)+1);const bp=Object.values(bc).filter(v=>v>=2).length;
+    const bc={};G.board.filter(c=>!isDead(c,G.dead)).forEach(c=>bc[c[0]]=(bc[c[0]]||0)+1);const bp=Object.values(bc).filter(v=>v>=2).length;
     if(h[0]===1&&bp)s=.2;if(h[0]===2&&bp>=2)s=.26;}
   const calm=G.stab<30?.5:1;
   const T=G.bet+Math.max(G.minR,Math.round(pot*(.45+r*.45)/10)*10);
@@ -683,8 +683,8 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 function card(c,key,cls='',kind='news'){
   const nw=key&&!seen.has(key);if(key)seen.add(key);
   if(!okCard(c))return`<div class="cd back ${cls}${nw?' new':''}"><span>Classified</span></div>`;
-  const s=c[1],dd=deadS===s?' dead':'',h=dd?'':hiSet.size?(hiSet.has(c)?' hi':' lo'):'',txt=(kind==='lev'?LEV:NEWS)[s][R(c)-2];
-  return`<div class="cd s-${s} ${cls}${h}${dd}${nw?' new':''}" title="${SUIT[s]} · ${esc(txt)}"><div class="ct"><b>${rl(c)}</b>${ICON[s]}</div><p>${esc(txt)}</p><div class="cf">${SUIT[s]}</div></div>`;
+  const s=c[1],dd=isDead(c,deadS)?(deadS==='risk'?' dead ban':' dead'):'',h=dd?'':hiSet.size?(hiSet.has(c)?' hi':' lo'):'',txt=(kind==='lev'?LEV:NEWS)[s][R(c)-2];
+  return`<div class="cd s-${s} ${cls}${h}${dd}${nw?' new':''}" title="${SUIT[s]} · ${esc(txt)}"><div class="ct"><b>${rl(c)}</b>${ICON[s]}</div><p>${esc(txt)}</p><div class="cf">${SUIT[s]}</div>${RISK(c)?'<i class="rk">⚑ risk</i>':''}</div>`;
 }
 const D=i=>DEL[i]||['Delegation','?','#556',''];
 const nameOf=id=>{const p=V.players.find(x=>x.id===id);return p?`${p.name} (${D(p.del)[1]})`:'?';};
@@ -733,7 +733,7 @@ function render(){
   if(wait)m=V.practice?'The delegates are seated.':`Share this code with your classmates<br><span class="big">${esc(V.code)}</span>`;
   else if(sd&&V.win){m=V.win.map(w=>`<span class="win">${w.side?'Side deal · ':''}${w.ids.map(i=>esc(nameOf(i))).join(' & ')} ${w.ids.length>1?'split':'take'} the deal!</span> +${fmt(w.amt)}${w.hand?` · ${esc(w.hand)}`:''}${w.pk&&!w.side?`<small>(${esc(w.pk)})</small>`:''}`).join('<br>');
     if(V.collapse)m+='<br><span class="bad">The world order collapses! Every delegation loses a fifth of its influence.</span>';}
-  else if(V.stage==='preflop')m='<small>Dossiers are dealt. The news breaks in three waves.</small>';
+  else if(V.stage==='preflop')m='<small>Dossiers are dealt. Supply nodes hit the table in three waves.</small>';
   $('#msg').innerHTML=m;
   side();top();dossier(me,winIds);bar(me);debrief();tick();
 }
@@ -741,9 +741,9 @@ function side(){
   const sv=V.stabv??100;
   $('#stab').className='box'+(sv<30?' warn':'');
   $('#stab').innerHTML=`<div class="hd">Global stability</div><div class="gauge"><b>${sv}</b><span>/ 100</span></div><div class="meter"><i style="width:${sv}%"></i></div><p class="s">${sv<30?'Danger! At zero, every delegation loses a fifth of its influence.':'Escalations and crises wear it down. At zero the world order collapses.'}</p>`;
-  const items=V.board.filter(okCard).map(c=>`<li class="${c[1]===deadS?'x':''}" style="--k:var(--${c[1]})"><span class="ic">${ICON[c[1]]}</span><span>${esc(NEWS[c[1]][R(c)-2])}<small>${SUIT[c[1]]}</small></span></li>`);
+  const items=V.board.filter(okCard).map(c=>`<li class="${isDead(c,deadS)?'x':''}" style="--k:var(--${c[1]})"><span class="ic">${ICON[c[1]]}</span><span>${esc(NEWS[c[1]][R(c)-2])}${RISK(c)?' <b style="color:var(--red)">⚑</b>':''}<small>${SUIT[c[1]]}-sourced</small></span></li>`);
   if(V.crisis)items.push(`<li class="cr"><b>Crisis · ${esc(V.crisis.name)}.</b> ${esc(V.crisis.text)}</li>`);
-  $('#disp').innerHTML=items.length?items.join(''):'<li style="display:block"><span class="none">No news yet this round. Headlines arrive with the intelligence cards.</span></li>';
+  $('#disp').innerHTML=items.length?items.join(''):'<li style="display:block"><span class="none">No supply nodes on the table yet. They arrive in three waves.</span></li>';
   $('#rec').innerHTML=V.log.slice(-40).reverse().map(t=>`<p class="${/^Round \d/.test(t)?'h':/^(CRISIS|COLLAPSE)/.test(t)?'c':''}">${esc(t)}</p>`).join('');
 }
 function top(){
@@ -793,11 +793,11 @@ function debrief(){
    <h3>What happened</h3><div class="facts"><div><b>${t.esc}</b>escalations</div><div><b>${t.red}</b>red lines</div><div><b>${t.walk}</b>walk-aways</div><div><b>${t.crises.length}</b>crises</div><div><b>${t.minStab}</b>lowest stability</div><div><b>${t.collapses}</b>collapses</div></div>
    ${t.crises.length?`<h3>Crises that broke</h3><table><tbody>${Object.entries(cc).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v}×</td></tr>`).join('')}</tbody></table>`:''}
    <h3>For discussion</h3><ol>
-    <li>When did escalating pay off, and when did it push the world toward collapse? Which real export-control fight does that remind you of?</li>
-    <li>Which crisis changed the room most, and which delegations were positioned to absorb it?</li>
-    <li>In the game, dominating one sector beats owning a whole supply chain. In the real chip industry, is controlling one layer worth more than controlling a chain?</li>
-    <li>An intelligence leak exposed a delegation's position. How does information asymmetry shape real negotiations over technology?</li>
-    <li>When stability collapsed, everyone paid — not only those who escalated. Who should bear the cost of a shared crisis?</li></ol>`;
+    <li>Which positions won most often — end-to-end chains, single-region sourcing or chokepoints? What does that say about resilience versus efficiency?</li>
+    <li>When a region was embargoed, which delegations were exposed? How does that mirror real export controls on gallium, germanium or advanced chips?</li>
+    <li>A forced-labor import ban wiped out every risk-flagged source. Did anyone avoid flagged cards on purpose? What would real traceability — audits, satellite data, corporate registries like Sayari — have changed?</li>
+    <li>Single-region sourcing beats an end-to-end global chain in this game. Is friend-shoring worth what it costs?</li>
+    <li>When stability collapsed, everyone paid — not only those who escalated. Who should bear the cost of a shared supply shock?</li></ol>`;
   o.classList.add('on');
 }
 function tick(){
@@ -812,8 +812,10 @@ setInterval(tick,250);
 {const sc=hall();$('#lscene').innerHTML=sc;$('#gscene').innerHTML=sc.replace(/id="(\w+)"/g,'id="g$1"').replace(/url\(#(\w+)\)/g,'url(#g$1)');}
 document.querySelectorAll('[data-logo]').forEach(e=>e.innerHTML=LOGO);
 $('#dg').innerHTML=DEL.map((d,i)=>`<div class="dc" style="--dc:${d[2]}">${avatar(i,'idle')}<div><b>${esc(d[0])}</b><span>${esc(d[3])}</span></div></div>`).join('');
-$('#legend').innerHTML='shdc'.split('').map(s=>`<span style="--k:var(--${s})"><span style="stroke:var(--${s})">${ICON[s]}</span>${SUIT[s]}</span>`).join('');
-$('#ranks').innerHTML=HN.map((n,i)=>[n,PK[i]]).concat([['Hegemony','royal flush']]).reverse().map(([n,p])=>`<tr><th>${n}</th><td>${p}</td></tr>`).join('');
+$('#legend').innerHTML='shdc'.split('').map(s=>`<span style="--k:var(--${s})"><span style="stroke:var(--${s})">${ICON[s]}</span>${SUIT[s]}</span>`).join('')+'<span><b style="color:var(--red)">⚑</b> Risk-flagged source</span>';
+$('#ladder').innerHTML='Rank = stage, upstream to downstream: '+NODES.map((n,i)=>`<b>${rl(RK[i])}</b> ${esc(n)}`).join(' → ');
+if(matchMedia('(max-width:1020px)').matches)document.querySelectorAll('details.box').forEach(d=>d.open=false);
+$('#ranks').innerHTML=HN.map((n,i)=>[n,PK[i]]).concat([['Full-stack sovereignty','royal flush']]).reverse().map(([n,p])=>`<tr><th>${n}</th><td>${p}</td></tr>`).join('');
 
 /* ---------- controls ---------- */
 const nm=$('#nm');try{nm.value=localStorage.getItem('ss-name')||'';}catch(e){}
