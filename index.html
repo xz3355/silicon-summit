@@ -441,6 +441,9 @@ details.box>summary.hd,.box>.hd{color:#c8503a}
 @keyframes ship{from{left:var(--a)}to{left:var(--b)}}
 .msg .hint{display:block;margin-top:6px;padding:6px 10px;border-radius:8px;background:rgba(27,37,54,.82);font:600 13px/1.35 Inter,sans-serif;color:#f3ead8;text-shadow:none}
 .msg .hint b{color:#f2c27a}
+.msg:not(:empty){padding:8px 14px;border-radius:10px;background:rgba(27,37,54,.9);box-shadow:0 6px 16px rgba(0,0,0,.35);text-shadow:none}
+.msg small{color:#cfc7b6}
+.msg .hint{background:none;padding:0;margin-top:5px}
 #lobby>.scene{opacity:1}
 #lobby::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(27,37,54,.92) 0,rgba(27,37,54,.78) 42%,rgba(27,37,54,.35) 75%,rgba(27,37,54,.2) 100%)}
 @media (max-width:880px){#lobby::after{background:rgba(27,37,54,.82)}}
