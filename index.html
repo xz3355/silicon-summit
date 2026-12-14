@@ -172,7 +172,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 .desk.me{background:rgba(36,30,96,.92)}
 .desk.out{opacity:.55}
 .desk.empty{display:grid;place-items:center;grid-template-columns:1fr;background:rgba(255,255,255,.04);border:2px dashed rgba(255,255,255,.18);box-shadow:none;color:var(--mute);font:700 12px "Zen Kaku Gothic New",sans-serif;height:70px}
-.floor{position:absolute;left:50%;top:65%;transform:translate(-50%,-50%);width:56%;display:flex;flex-direction:column;align-items:center;gap:10px;z-index:1}
+.floor{position:absolute;left:50%;top:51%;transform:translate(-50%,-50%);width:46%;display:flex;flex-direction:column;align-items:center;gap:10px;z-index:1}
 .board{display:flex;gap:clamp(5px,.8vw,10px)}
 .board .cd{--w:clamp(56px,7.4vw,94px)}
 .crisis{position:relative;display:flex;align-items:center;gap:10px;padding:8px 18px 8px 12px;background:linear-gradient(90deg,#ff3d5a,#ff8a3d);color:#fff;font:700 13.5px/1.3 "Zen Kaku Gothic New",sans-serif;clip-path:polygon(2% 0,100% 6%,97% 100%,0 92%);box-shadow:0 0 30px rgba(255,61,90,.5);animation:burst .5s cubic-bezier(.2,1.6,.4,1)}
@@ -186,7 +186,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 @media (max-width:760px){
   .stage{aspect-ratio:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 8px;padding:26px 10px 12px}
   .desk{position:relative;left:auto;top:auto;transform:none;width:auto}
-  .floor{position:relative;left:auto;top:auto;transform:none;width:auto;grid-column:1/-1;order:-1;padding:6px 0 8px}
+  .floor{position:relative;left:auto;top:auto;transform:none;width:auto;grid-column:1/-1;order:-2;padding:6px 0 4px}
+  .track{position:relative;left:auto;right:auto;bottom:auto;grid-column:1/-1;order:-1;overflow-x:auto}
+  .tk-head,.tk-rail,.tk-groups{min-width:720px}
   .board .cd{--w:clamp(50px,16vw,72px)}.board .cd p{-webkit-line-clamp:3}
   .chh h2{font-size:19px}.dealbox b{font-size:24px}
   .bub{left:50%}
@@ -196,7 +198,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
       <svg class="scene" id="gscene" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
       <header class="chh"><div><div class="lbl" id="motionl">Motion before the floor</div><h2 id="agenda">Waiting for delegations</h2></div><div class="dealbox"><svg class="coin" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="#ffc66b" stroke="#fff3d1" stroke-width="2"/><circle cx="13" cy="13" r="6.5" fill="none" stroke="#b8611c" stroke-width="1.6"/></svg><div><small>The deal</small><br><b id="deal">—</b></div></div></header>
       <div class="stage" id="stage">
-        <div class="floor"><div class="board" id="board"></div><div id="crisis"></div><div class="msg" id="msg"></div></div>
+        <div class="floor"><div id="crisis"></div><div class="msg" id="msg"></div></div>
+        <div class="track" id="track"></div>
         <div id="desks" style="display:contents"></div>
       </div>
     </section>
@@ -304,7 +307,7 @@ details.box>summary.hd,.box>.hd{font:800 14px "Zen Kaku Gothic New",sans-serif;c
     <tr><th>Influence</th><td>Your chips. Every delegation starts with 1,000.</td></tr>
     <tr><th>The deal</th><td>The pot: everything committed this round.</td></tr>
     <tr><th>Your dossier</th><td>Your two private cards — the supply nodes your delegation controls.</td></tr>
-    <tr><th>Nodes on the table</th><td>The five shared cards, revealed in three waves (3, then 1, then 1). Anyone can build on them.</td></tr>
+    <tr><th>Nodes on the table</th><td>The five shared cards, revealed in three waves (3, then 1, then 1). Each drops into its stage on the supply-chain track at the bottom of the hall; lit links show connected stages, dashed links show missing ones, red links show stages cut by a crisis. Anyone can build on them.</td></tr>
     <tr><th>Rank = supply-chain stage</th><td>Thirteen stages from upstream to downstream: 2 quartz sand, 3 rare earths, 4 gallium &amp; germanium, 5 polysilicon, 6 silicon wafers, 7 neon &amp; specialty gases, 8 photoresist, 9 etch &amp; deposition tools, 10 EUV lithography, J chip design, Q foundry fabrication, K advanced packaging, A the AI accelerator chip. Consecutive ranks are consecutive stages.</td></tr>
     <tr><th>Suit = sourcing region</th><td>Americas, China, Europe and East Asia.</td></tr>
     <tr><th>⚑ Risk flag</th><td>Some upstream sources (ranks 2–6) carry forced-labor or conflict-mineral exposure. They play normally until a forced-labor import ban hits.</td></tr>
@@ -407,6 +410,37 @@ details.box>summary.hd,.box>.hd{color:#c8503a}
 .facts div{background:#e9dfcb;border-color:#d0c3a8;color:#6b6658}.facts b{color:#c8503a}
 .podium div{color:#2a2f3a}.podium i{background:rgba(200,80,58,.15);color:#c8503a}
 #toast{background:#2a3a52;border-radius:8px}
+/* supply-chain track */
+@media (min-width:761px){.stage{aspect-ratio:auto;height:clamp(580px,calc(100vh - 330px),720px)}}
+.track{position:absolute;left:2%;right:2%;bottom:1.5%;z-index:2;padding:8px 10px 7px;border-radius:10px;background:rgba(27,37,54,.88);border:1px solid rgba(243,234,216,.18);box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.tk-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font:700 12px "Zen Kaku Gothic New",sans-serif;color:#f2c27a;margin-bottom:2px}
+.tk-key{display:flex;gap:10px;align-items:center;color:#bdb5a3;font-weight:500}
+.tk-key i{display:inline-block;width:18px;height:3px;margin-right:4px;vertical-align:middle}
+.k-on{background:#f2c27a}.k-gap{background:repeating-linear-gradient(90deg,rgba(243,234,216,.4) 0 3px,transparent 3px 6px)}.k-cut{background:repeating-linear-gradient(90deg,#d8604a 0 4px,transparent 4px 7px)}
+.tk-rail{position:relative;display:grid;grid-template-columns:repeat(13,minmax(0,1fr))}
+.tk-slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 3px}
+.tk-name{height:26px;display:flex;align-items:flex-end;justify-content:center;text-align:center;font:700 10.5px/1.1 "Zen Kaku Gothic New",sans-serif;color:#cfc7b6}
+.tk-box{position:relative;z-index:1;width:100%;max-width:62px;min-height:50px;border-radius:7px;border:1.5px dashed rgba(243,234,216,.22);background:rgba(27,37,54,.6);display:flex;flex-direction:column;justify-content:center;gap:3px;padding:3px}
+.tk-box.on{border-style:solid;border-color:rgba(243,234,216,.55);background:rgba(44,58,82,.9)}
+.tk-box.win{border-color:#f2c27a;box-shadow:0 0 0 2px #f2c27a}
+.tk-slot::after{content:"";position:absolute;top:55px;left:50%;width:100%;height:0;z-index:0}
+.tk-slot.l-on::after{height:4px;margin-top:-2px;background:#f2c27a}
+.tk-slot.l-gap::after{height:2px;margin-top:-1px;background:repeating-linear-gradient(90deg,rgba(243,234,216,.35) 0 4px,transparent 4px 9px)}
+.tk-slot.l-cut::after{height:3px;margin-top:-1.5px;background:repeating-linear-gradient(90deg,#d8604a 0 6px,transparent 6px 10px)}
+.tk-card{display:flex;align-items:center;justify-content:space-between;gap:2px;padding:3px 4px 3px 5px;border-radius:4px;background:#f6efe0;color:#2a2f3a;font:900 13px/1 "Zen Kaku Gothic New",sans-serif;border-left:4px solid var(--k)}
+.tk-card i{font:800 9px/1 Inter,sans-serif;font-style:normal;color:var(--k)}
+.tk-card.rk i::after{content:" ⚑";color:#c8503a}
+.tk-card.mine{outline:2px dashed #e9a64e;outline-offset:1px}
+.tk-card.dead{opacity:.45;background:#cfc7b6;text-decoration:line-through}
+.tk-card.new{animation:land .45s cubic-bezier(.2,.8,.2,1)}
+.tk-groups{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));margin-top:6px}
+.tk-groups span{margin:0 4px;padding-top:3px;border-top:1.5px solid rgba(233,166,78,.55);text-align:center;font:700 10px "Zen Kaku Gothic New",sans-serif;color:#e9a64e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-ship{position:absolute;top:55px;left:var(--b);transform:translate(-50%,-50%);z-index:3;width:26px;height:26px;border-radius:6px;background:#e9a64e;box-shadow:0 3px 0 #8f5a1e,0 0 0 2px #f3ead8;display:grid;place-items:center}
+.tk-ship svg{width:16px;height:16px;stroke:#2a1a0a;fill:none;stroke-width:2}
+.tk-ship.go{animation:ship 2.8s ease-in-out forwards}
+@keyframes ship{from{left:var(--a)}to{left:var(--b)}}
+.msg .hint{display:block;margin-top:6px;padding:6px 10px;border-radius:8px;background:rgba(27,37,54,.82);font:600 13px/1.35 Inter,sans-serif;color:#f3ead8;text-shadow:none}
+.msg .hint b{color:#f2c27a}
 #lobby>.scene{opacity:1}
 #lobby::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(27,37,54,.92) 0,rgba(27,37,54,.78) 42%,rgba(27,37,54,.35) 75%,rgba(27,37,54,.2) 100%)}
 @media (max-width:880px){#lobby::after{background:rgba(27,37,54,.82)}}
@@ -779,7 +813,7 @@ function render(){
   const wait=V.stage==='waiting',seats=wait?[...Array(MAX).keys()]:V.players.map(p=>p.seat).sort((a,b)=>a-b),n=seats.length;
   let h='';
   seats.forEach((s,i)=>{
-    const th=Math.PI-(n>1?i*Math.PI/(n-1):Math.PI/2),x=50+40*Math.cos(th),y=79-57*Math.sin(th);
+    const th=Math.PI-(n>1?i*Math.PI/(n-1):Math.PI/2),x=50+41*Math.cos(th),y=50-36*Math.sin(th);
     const p=V.players.find(q=>q.seat===s);
     if(!p){h+=`<div class="desk empty" style="--x:${x}%;--y:${y}%">Open seat</div>`;return;}
     const isMe=p.id===V.me,turn=V.toAct===p.id,d=D(p.del),mood=moodOf(p,winIds);
@@ -798,16 +832,50 @@ function render(){
   $('#motionl').textContent=wait?(V.practice?'Rehearsal':'Summit room'):`Motion before the floor · Round ${V.hand}`;
   $('#agenda').textContent=wait?'Waiting for delegations to take their seats':V.agenda;
   $('#deal').textContent=V.pot>0?fmt(V.pot):'—';
-  let b='';for(let i=0;i<5;i++)b+=V.board[i]?card(V.board[i],`${V.hand}:b:${i}`):'<div class="cd slot"></div>';
-  $('#board').innerHTML=b;
+  track(me,sd,winIds);
   $('#crisis').innerHTML=V.crisis?`<div class="crisis" data-k="${V.hand}"><span class="bang">!</span><span><b>${esc(V.crisis.name)}!</b> ${esc(V.crisis.text)}</span></div>`:'';
   let m='';
   if(wait)m=V.practice?'The delegates are seated.':`Share this code with your classmates<br><span class="big">${esc(V.code)}</span>`;
   else if(sd&&V.win){m=V.win.map(w=>`<span class="win">${w.side?'Side deal · ':''}${w.ids.map(i=>esc(nameOf(i))).join(' & ')} ${w.ids.length>1?'split':'take'} the deal!</span> +${fmt(w.amt)}${w.hand?` · ${esc(w.hand)}`:''}${w.pk&&!w.side?`<small>(${esc(w.pk)})</small>`:''}`).join('<br>');
     if(V.collapse)m+='<br><span class="bad">The world order collapses! Every delegation loses a fifth of its influence.</span>';}
-  else if(V.stage==='preflop')m='<small>Dossiers are dealt. Supply nodes hit the table in three waves.</small>';
+  else{const hn=hint(me);m=(V.stage==='preflop'?'<small>Dossiers are dealt. Supply nodes hit the track in three waves.</small>':'')+(hn?`<span class="hint">${hn}</span>`:'');}
+  if(sd&&V.win&&V.win[0]&&hiSet.size)m+=`<span class="hint">📦 Shipment delivered: ${esc(nameOf(V.win[0].ids[0]))}'s chain runs from <b>${esc(NODES[Math.min(...[...hiSet].map(c=>R(c)-2))])}</b> to <b>${esc(NODES[Math.max(...[...hiSet].map(c=>R(c)-2))])}</b>.</span>`;
   $('#msg').innerHTML=m;
   side();top();dossier(me,winIds);bar(me);debrief();tick();
+}
+
+const SHORT=['Quartz','Rare earths','Ga / Ge','Polysilicon','Wafers','Gases','Resist','Etch tools','EUV litho','Chip design','Foundry','Packaging','AI chip'];
+const GROUPS=[['Mine',3],['Refine',2],['Materials',2],['Tools',2],['Design',1],['Fab',1],['Pack',1],['Chip',1]];
+function track(me,sd,winIds){
+  const slots=Array.from({length:13},()=>[]);
+  const add=(c,kind)=>{if(okCard(c)&&!slots[R(c)-2].some(x=>x.c===c))slots[R(c)-2].push({c,kind});};
+  V.board.forEach(c=>add(c,'board'));
+  if(me&&me.inHand&&!me.folded)(me.cards||[]).forEach(c=>add(c,'mine'));
+  if(sd)V.players.forEach(p=>{if(winIds.has(p.id))(p.cards||[]).forEach(c=>add(c,p.id===V.me?'mine':'win'));});
+  const live=i=>slots[i].some(x=>!isDead(x.c,deadS)),any=i=>slots[i].length>0;
+  let h='<div class="tk-head"><span>Supply chain · upstream → downstream</span><span class="tk-key"><span><i class="k-on"></i>linked</span><span><i class="k-gap"></i>missing</span><span><i class="k-cut"></i>cut</span>'+(me&&me.inHand?'<span style="color:#e9a64e">dashed outline = your dossier</span>':'')+'</span></div><div class="tk-rail">';
+  for(let i=0;i<13;i++){
+    const l=i===12?'':live(i)&&live(i+1)?'l-on':((any(i)&&!live(i))||(any(i+1)&&!live(i+1)))?'l-cut':'l-gap';
+    const win=slots[i].some(x=>hiSet.has(x.c));
+    const cs=slots[i].map(x=>{const k=`${V.hand}:t:${x.c}`,nw=!seen.has(k);seen.add(k);
+      return`<div class="tk-card${x.kind==='mine'?' mine':''}${isDead(x.c,deadS)?' dead':''}${RISK(x.c)?' rk':''}${nw?' new':''}" style="--k:var(--${x.c[1]})" title="${esc(NODES[i])} · ${SUIT[x.c[1]]}-sourced${x.kind==='mine'?' · your dossier':''}"><b>${rl(x.c)}</b><i>${RC[x.c[1]]}</i></div>`;}).join('');
+    h+=`<div class="tk-slot ${l}" title="${esc(NODES[i])}"><div class="tk-name">${SHORT[i]}</div><div class="tk-box${cs?' on':''}${win?' win':''}">${cs}</div></div>`;
+  }
+  if(sd&&hiSet.size){const r=[...hiSet].map(c=>R(c)-2),a=Math.min(...r),b=Math.max(...r),pc=i=>((i+.5)/13*100).toFixed(2)+'%',k=`${V.hand}:ship`,go=!seen.has(k);seen.add(k);
+    h+=`<div class="tk-ship${go?' go':''}" style="--a:${pc(a)};--b:${pc(b)}"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div>`;}
+  h+='</div><div class="tk-groups">'+GROUPS.map(([n,k])=>`<span style="grid-column:span ${k}">${n}</span>`).join('')+'</div>';
+  $('#track').innerHTML=h;
+}
+function hint(me){
+  if(!me||!me.inHand||me.folded||V.stage==='waiting'||V.stage==='showdown')return'';
+  const mine=(me.cards||[]).filter(okCard).filter(c=>!isDead(c,deadS));
+  if(!mine.length)return'Your dossier is cut off this round.';
+  const have=new Set([...V.board.filter(okCard).filter(c=>!isDead(c,deadS)),...mine].map(c=>R(c)-2));
+  let best=null;for(const c of mine){const r=R(c)-2;let a=r,b=r;while(have.has(a-1))a--;while(have.has(b+1))b++;if(!best||b-a>best[1]-best[0])best=[a,b];}
+  const len=best[1]-best[0]+1;
+  if(len>=5)return`Your nodes complete an <b>end-to-end chain</b>: ${esc(NODES[best[0]])} → ${esc(NODES[best[1]])}.`;
+  const need=best[1]<12?best[1]+1:best[0]-1;
+  return`Your best chain: <b>${len} stage${len>1?'s':''}</b> (${esc(NODES[best[0]])}${len>1?' → '+esc(NODES[best[1]]):''}). Next link needed: <b>${esc(NODES[need])}</b>.`;
 }
 function side(){
   const sv=V.stabv??100;
