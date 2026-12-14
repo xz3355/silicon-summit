@@ -681,34 +681,32 @@ function send(m){if(mode==='host'){if(m.t==='act')act(myId,m.a,m.amt);else if(m.
 const CH=[['#f3d2b4','#d9b15e',0,'#3a5bd0'],['#f1d0b0','#1d1d26',1,'#4a3226'],['#f6dcc6','#7a4a2a',3,'#2f7a6a'],['#f7dcc8','#2b2440',2,'#6a3aa8'],
   ['#f5d8c2','#3e2d66',1,'#7a4ac8'],['#efcfae','#1f1a18',0,'#2d7a5a'],['#c98f66','#1b1414',3,'#3a2414'],['#d9a77e','#2a1d16',2,'#5a3a20']];
 const HAIR=[
-  ['','M18 36 Q17 13 40 12 Q63 13 62 36 Q57 23 45 21 Q37 28 21 29Z'],
-  ['M16 40 Q14 11 40 11 Q66 11 64 40 L64 57 Q58 53 58 45 L22 45 Q22 53 16 57Z','M18 34 Q19 14 40 13 Q61 14 62 34 Q52 25 40 26 Q28 25 18 34Z'],
-  ['','M18 34 L15 19 L24 23 L25 8 L33 17 L40 4 L47 17 L55 8 L56 23 L65 19 L62 34 Q52 24 40 26 Q28 24 18 34Z'],
-  ['M15 40 Q13 11 40 10 Q67 11 65 40 L67 80 Q58 75 58 60 L22 60 Q22 75 13 80Z','M18 35 Q21 13 42 13 Q61 15 62 32 Q50 21 36 27 Q27 30 18 35Z']];
+  ['','M26.5 36 C25 22 33 17.5 41 17.5 C50 17.5 56 23.5 54 36.5 C53 31 50.5 28 47 27 C42 29.5 34 29.5 29 27.5 C27.5 30 26.8 33 26.5 36Z'],
+  ['M24.5 40 C22.5 22 32 16.5 40 16.5 C49 16.5 58 22 55.5 40 L55.5 53 C52.5 53 51.5 50.5 51.5 46 L28.5 46 C28.5 50.5 27.5 53 24.5 53Z','M27 32.5 C28 22 35 19.5 40 19.5 C46 19.5 53 22.5 53 32.5 C49 28 44 27 40 28 C35 27 30.5 28 27 32.5Z'],
+  ['','M26.5 35.5 C25 22 32 16.5 42 17 C51 17.5 56 25 54 35.5 L51 29.5 L47 31.5 L43 27.5 L38 30.5 L33 27.5 L29.5 31Z'],
+  ['M24.5 38 C22.5 21 32 15.5 40 15.5 C49 15.5 58 21 55.5 38 L57.5 70 C52 68 51.5 62 51.5 56 L28.5 56 C28.5 62 28 68 22.5 70Z','M27 33.5 C29 22 36 18.5 42 18.5 C50 19.5 54 25 53 33 C47 27 40 26 33 30 C31 31 29 32.5 27 33.5Z']];
 function avatar(di,mood){
-  const [sk,hc,st,ec]=CH[di]||CH[0],tie=(DEL[di]||DEL[0])[2],[back,front]=HAIR[st];
-  const eye=(x,dx=0,dy=0)=>`<ellipse cx="${x}" cy="42.5" rx="3.6" ry="4.3" fill="#fbf6ec"/><ellipse cx="${x+dx}" cy="${43+dy}" rx="2.7" ry="3.5" fill="${ec}"/><ellipse cx="${x+dx}" cy="${43+dy}" rx="1.8" ry="2.5" fill="#15121f"/><circle cx="${x+dx-1.3}" cy="${40.6+dy}" r="1.5" fill="#fff"/>`;
-  let e,b='',m,x='';
-  switch(mood){
-    case'happy':e=`<path d="M26 44 Q31 37 36 44M44 44 Q49 37 54 44" stroke="#15121f" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;m=`<path d="M34 49 Q40 58 46 49Z" fill="#c4405a"/>`;
-      x=`<path d="M66 18 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#ffd66b"/><path d="M12 26 l1.4 3.4 3.4 1.4 -3.4 1.4 -1.4 3.4 -1.4 -3.4 -3.4 -1.4 3.4 -1.4z" fill="#ffd66b"/>`;break;
-    case'sad':e=`<path d="M26 43 Q31 47 36 43M44 43 Q49 47 54 43" stroke="#15121f" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;b=`<path d="M26 34 L35 31M54 34 L45 31" stroke="${hc}" stroke-width="2" stroke-linecap="round"/>`;
-      m=`<path d="M36 53 Q40 49 44 53" stroke="#7a3040" stroke-width="2" fill="none" stroke-linecap="round"/>`;x=`<path d="M29 47 q-2 5 0 7 q2 -2 0 -7z" fill="#8fd8ff"/>`;break;
-    case'angry':e=eye(31,0,1)+eye(49,0,1);b=`<path d="M24 30 L36 35M56 30 L44 35" stroke="${hc}" stroke-width="3" stroke-linecap="round"/>`;
-      m=`<rect x="34" y="49" width="12" height="5" rx="1.5" fill="#fff" stroke="#7a3040" stroke-width="1.4"/><path d="M38 49v5M42 49v5" stroke="#7a3040" stroke-width="1"/>`;
-      x=`<path d="M61 16 q3 3 0 6M61 16 q-3 3 0 6M58 19 q3 -3 6 0M58 19 q3 3 6 0" stroke="#ff3d5a" stroke-width="2.2" fill="none"/>`;break;
-    case'bold':e=eye(31)+eye(49);b=`<path d="M25 31 L36 33.5M55 31 L44 33.5" stroke="${hc}" stroke-width="2.6" stroke-linecap="round"/>`;m=`<path d="M35 51 Q40 53 45 51" stroke="#7a3040" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-      x=`<path d="M66 22 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#6ff0ff"/>`;break;
-    case'think':e=eye(31,1.2,-1)+eye(49,1.2,-1);b=`<path d="M26 32 Q31 30 35 32M45 31 Q49 28 54 31" stroke="${hc}" stroke-width="2" fill="none" stroke-linecap="round"/>`;m=`<circle cx="41" cy="51.5" r="2" fill="#7a3040"/>`;
-      x=`<path d="M62 27 q-3 5 0 7 q3 -2 0 -7z" fill="#8fd8ff"/>`;break;
-    default:e=eye(31)+eye(49);b=`<path d="M26 32 Q31 30 35 32M45 32 Q49 30 54 32" stroke="${hc}" stroke-width="2" fill="none" stroke-linecap="round"/>`;m=`<path d="M36 50 Q40 53.5 44 50" stroke="#7a3040" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-  }
-  return`<svg viewBox="0 0 80 90" aria-hidden="true">${back?`<path d="${back}" fill="${hc}"/>`:''}
-    <path d="M13 90 Q13 63 40 61 Q67 63 67 90Z" fill="#2c3550"/><path d="M31 63 L40 77 L49 63Z" fill="#fff"/><path d="M38 66 L42 66 L43.5 80 L40 85 L36.5 80Z" fill="${tie}"/>
-    <path d="M26 64 L31 63 L36 74Z M54 64 L49 63 L44 74Z" fill="#3a3e78"/>
-    <rect x="35" y="53" width="10" height="11" rx="4" fill="${sk}"/><ellipse cx="40" cy="38" rx="21.5" ry="21" fill="${sk}" stroke="#6b4a3a" stroke-width=".9"/>
-    <path d="${front}" fill="${hc}"/><path d="M24 22 Q30 16 38 15" stroke="#fff" stroke-opacity=".35" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-    <ellipse cx="26.5" cy="49" rx="4" ry="2.2" fill="#e08a7a" opacity="${mood==='happy'?.5:.25}"/><ellipse cx="53.5" cy="49" rx="4" ry="2.2" fill="#e08a7a" opacity="${mood==='happy'?.5:.25}"/>
+  const [sk,hc,st]=CH[di]||CH[0],tie=(DEL[di]||DEL[0])[2],[back,front]=HAIR[st],ink='#1e1a22',lip='#8a4b45';
+  const eye=(x,dx=0,dy=0)=>`<path d="M${x-2.6} ${38.2+dy} Q${x} ${36.6+dy} ${x+2.6} ${38.2+dy}" stroke="${ink}" stroke-width="1.05" fill="none" stroke-linecap="round"/><ellipse cx="${x+dx}" cy="${39.4+dy}" rx="1.45" ry="1.75" fill="${ink}"/><circle cx="${x+dx-.5}" cy="${38.8+dy}" r=".45" fill="#fff"/>`;
+  const closed=(x,up)=>`<path d="M${x-2.4} 39.6 Q${x} ${up?37.4:41.4} ${x+2.4} 39.6" stroke="${ink}" stroke-width="1.15" fill="none" stroke-linecap="round"/>`;
+  const brow=(a,b)=>`<path d="${a} ${b}" stroke="${hc}" stroke-width="1.25" fill="none" stroke-linecap="round"/>`;
+  let e=eye(35)+eye(45),b=brow('M32.2 33.6 Q35 32.6 37.6 33.4','M42.4 33.4 Q45 32.6 47.8 33.6'),m=`<path d="M37.6 47.4 Q40 48.5 42.4 47.4" stroke="${lip}" stroke-width="1.05" fill="none" stroke-linecap="round"/>`,x='',bl=.16;
+  if(mood==='think'){e=eye(35,.6,-.5)+eye(45,.6,-.5);b=brow('M32.2 33.4 Q35 32.4 37.6 33.2','M42.4 32.6 Q45 31.2 47.8 32.4');m=`<path d="M38.6 47.8 h2.6" stroke="${lip}" stroke-width="1.05" stroke-linecap="round"/>`;}
+  if(mood==='bold'){b=brow('M32 33 L37.6 34.4','M48 33 L42.4 34.4');m=`<path d="M37.2 47.6 h5.6" stroke="${lip}" stroke-width="1.15" stroke-linecap="round"/>`;}
+  if(mood==='angry'){b=`<path d="M31.8 32.4 L37.8 34.8 M48.2 32.4 L42.2 34.8" stroke="${hc}" stroke-width="1.7" stroke-linecap="round"/>`;m=`<path d="M37.2 48.4 Q40 46.8 42.8 48.4" stroke="${lip}" stroke-width="1.15" fill="none" stroke-linecap="round"/>`;bl=.3;x=`<path d="M52.5 22.5 l2.5 2.5 M55 22.5 l-2.5 2.5" stroke="#c8503a" stroke-width="1.3" stroke-linecap="round"/>`;}
+  if(mood==='sad'){e=closed(35,false)+closed(45,false);b=brow('M32.2 33.8 L37.4 32.2','M47.8 33.8 L42.6 32.2');m=`<path d="M37.6 48.2 Q40 46.9 42.4 48.2" stroke="${lip}" stroke-width="1.05" fill="none" stroke-linecap="round"/>`;}
+  if(mood==='happy'){e=closed(35,true)+closed(45,true);m=`<path d="M37 46.8 Q40 50.6 43 46.8Z" fill="${lip}"/>`;bl=.3;}
+  return`<svg viewBox="10 12 60 78" aria-hidden="true">${back?`<path d="${back}" fill="${hc}"/>`:''}
+    <path d="M7 92 C9 69 21 59.5 40 59.5 C59 59.5 71 69 73 92Z" fill="#2c3550"/>
+    <path d="M34.2 59.8 L40 72 L45.8 59.8Z" fill="#f3ead8"/><path d="M34.2 59.8 L40 72 L28.5 66.5Z M45.8 59.8 L40 72 L51.5 66.5Z" fill="#222a40"/>
+    <path d="M39 62 h2 l.9 7.5 l-1.9 2.6 l-1.9 -2.6z" fill="${tie}"/>
+    <rect x="35.8" y="51" width="8.4" height="10" rx="2" fill="${sk}"/><rect x="35.8" y="51" width="8.4" height="4.5" fill="#000" opacity=".1"/>
+    <ellipse cx="27.6" cy="40" rx="2.1" ry="3.1" fill="${sk}"/><ellipse cx="52.4" cy="40" rx="2.1" ry="3.1" fill="${sk}"/>
+    <path d="M27 38 C27 25 32.5 21 40 21 C47.5 21 53 25 53 38 C53 47 47.5 54.5 40 54.5 C32.5 54.5 27 47 27 38Z" fill="${sk}"/>
+    <path d="M48.5 26 C52 30 53 34 53 38 C53 47 47.5 54.5 40 54.5 C45 52 49.5 46 49.5 38 C49.5 33 49 29 48.5 26Z" fill="#000" opacity=".07"/>
+    <path d="${front}" fill="${hc}"/><path d="M31 23.5 Q35.5 20.5 41 20" stroke="#fff" stroke-opacity=".18" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="32.8" cy="44.6" rx="2.6" ry="1.3" fill="#d9776a" opacity="${bl}"/><ellipse cx="47.2" cy="44.6" rx="2.6" ry="1.3" fill="#d9776a" opacity="${bl}"/>
+    <path d="M40.3 40.6 L39.5 43.9 L41 44" stroke="#000" stroke-opacity=".22" stroke-width=".9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     ${b}${e}${m}${x}</svg>`;
 }
 function hall(){
